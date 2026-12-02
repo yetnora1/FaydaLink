@@ -1,5 +1,6 @@
 /* ReadyLink portal. Look and feel after the KAMA application site: IBM Plex Sans, deep teal, mint, warm paper.
-   Calm and plain: one thing at a time, rem sizes, light and dark. */
+   Calm and plain: one thing at a time, rem sizes, light and dark. js/theme.js sets <html data-theme="light|dark"> from the
+   device setting or the person's choice (header button); dark rules key off that attribute, never the media query. */
 
 @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
@@ -38,31 +39,29 @@
   --shadow: 0 1px 2px rgb(12 52 62 / 0.06), 0 6px 20px rgb(12 52 62 / 0.05);
   font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --paper: #0b1d22;
-    --paper-2: #0f252b;
-    --surface: #12292f;
-    --surface-2: #183339;
-    --ink: #e8f0ee;
-    --muted: #a3b5b3;
-    --line: #23403f;
-    --line-strong: #2f5250;
-    --accent: var(--mint);
-    --accent-ink: #062126;
-    --link: var(--mint);
-    --mint-soft: #133f39;
-    --ok: #6fd3a8;
-    --ok-soft: #133528;
-    --warn: #f0b35a;
-    --warn-soft: #33270f;
-    --bad: #ff8aa2;
-    --bad-soft: #3a1820;
-    --team: #aaa2f2;
-    --team-soft: #24224a;
-    --shadow: none;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0b1d22;
+  --paper-2: #0f252b;
+  --surface: #12292f;
+  --surface-2: #183339;
+  --ink: #e8f0ee;
+  --muted: #a3b5b3;
+  --line: #23403f;
+  --line-strong: #2f5250;
+  --accent: var(--mint);
+  --accent-ink: #062126;
+  --link: var(--mint);
+  --mint-soft: #133f39;
+  --ok: #6fd3a8;
+  --ok-soft: #133528;
+  --warn: #f0b35a;
+  --warn-soft: #33270f;
+  --bad: #ff8aa2;
+  --bad-soft: #3a1820;
+  --team: #aaa2f2;
+  --team-soft: #24224a;
+  --shadow: none;
 }
 
 * { box-sizing: border-box; }
@@ -96,7 +95,15 @@ small, .small { font-size: 0.875rem; }
 .full { width: 100%; }
 .center { text-align: center; }
 .auth-card.wide { max-width: 36rem; }
+.top-end { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
 .nav { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+.theme-toggle { width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; flex: none; border-radius: 999px; background: transparent; color: rgb(255 255 255 / 0.85); }
+.theme-toggle:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+.theme-toggle svg { display: block; }
+.theme-toggle .i-sun, [data-theme="dark"] .theme-toggle .i-moon { display: none; }
+[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+/* Administration keeps its own dark console theme, so the switch has nothing to change there. */
+body.console .theme-toggle { display: none; }
 .nav a { color: rgb(255 255 255 / 0.85); text-decoration: none; padding: 0.45rem 0.75rem; border-radius: 0.5rem; font-weight: 500; font-size: 0.95rem; }
 .nav a:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
 .nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--mint); border-radius: 0; }
@@ -120,13 +127,13 @@ main { max-width: 76rem; margin: 0 auto; padding: 2rem max(1rem, 3vw) 4rem; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem 1.5rem; margin-bottom: 1.5rem; }
 .page-head p { color: var(--muted); margin: 0; }
 .eyebrow { color: var(--teal-mid); font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
-@media (prefers-color-scheme: dark) { .eyebrow { color: var(--mint); } }
+[data-theme="dark"] .eyebrow { color: var(--mint); }
 
 /* ---------- buttons & forms ---------- */
 button, .button { font: inherit; font-weight: 600; font-size: 0.95rem; border: 1px solid transparent; border-radius: var(--radius); padding: 0.6rem 1.15rem; min-height: 2.75rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; }
 .primary { background: var(--accent); color: var(--accent-ink); }
 .primary:hover { background: var(--teal-deep); }
-@media (prefers-color-scheme: dark) { .primary:hover { background: #4fd9bb; } }
+[data-theme="dark"] .primary:hover { background: #4fd9bb; }
 .mint { background: var(--mint); color: var(--teal); }
 .mint:hover { background: #4fd9bb; }
 .secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
@@ -218,11 +225,11 @@ main.flush { padding: 0; max-width: none; }
 .picker-results b { display: block; font-weight: 600; }
 .picker-results small { color: var(--muted); }
 .initials { width: 2.2rem; height: 2.2rem; border-radius: 0.55rem; background: var(--surface-2); color: var(--teal-mid); display: grid; place-items: center; font-weight: 700; font-size: 0.8rem; flex: none; }
-@media (prefers-color-scheme: dark) { .initials { color: var(--mint); } }
+[data-theme="dark"] .initials { color: var(--mint); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
 .chips button { min-height: 2rem; padding: 0.2rem 0.75rem; font-size: 0.85rem; font-weight: 500; border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
 .chips button[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
-@media (prefers-color-scheme: dark) { .chips button[aria-pressed="true"] { background: var(--mint); color: var(--teal); border-color: var(--mint); } }
+[data-theme="dark"] .chips button[aria-pressed="true"] { background: var(--mint); color: var(--teal); border-color: var(--mint); }
 .chosen { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--teal-mid); background: var(--mint-soft); border-radius: var(--radius); }
 .chosen .grow { flex: 1; min-width: 0; }
 .chosen b { display: block; }
@@ -299,7 +306,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .figure { padding: 1.1rem 1.2rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .figure b { display: block; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--teal); }
-@media (prefers-color-scheme: dark) { .figure b { color: var(--mint); } }
+[data-theme="dark"] .figure b { color: var(--mint); }
 .figure span { color: var(--muted); font-size: 0.9rem; }
 .bars { display: grid; gap: 0.75rem; }
 .bar-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 5.5rem; gap: 0.75rem; align-items: center; font-size: 0.9rem; }
