@@ -12,6 +12,7 @@ public sealed class StoreData
     public List<OnboardingRequest> Requests { get; set; } = new();
     public List<AuditEntry> Audit { get; set; } = new();
     public List<FaydaEnvironment> Environments { get; set; } = new();
+    public List<ExportToken> ExportTokens { get; set; } = new();
 
     /// <summary>
     /// The test sign-in service's private signing key, encrypted with ASP.NET Core Data Protection,
@@ -21,8 +22,8 @@ public sealed class StoreData
 }
 
 /// <summary>
-/// A small JSON-file store. Every read and write goes through one lock, and writes are saved atomically
-/// (write to a temporary file, then replace). Pass a null directory to keep everything in memory.
+/// The whole state as one JSON document, behind one lock. Every write is saved through the storage backend
+/// (a folder, PostgreSQL, or nothing for memory). Uploaded files go through the same backend.
 /// </summary>
 public sealed class Store
 {
@@ -34,26 +35,20 @@ public sealed class Store
     };
 
     private readonly object _gate = new();
-    private readonly string? _file;
+    private readonly IStorageBackend _backend;
     private StoreData _data;
 
-    public Store(string? directory)
+    public Store(IStorageBackend backend)
     {
-        Directory = directory;
-        if (directory is null)
-        {
-            _data = new StoreData();
-            return;
-        }
-        System.IO.Directory.CreateDirectory(directory);
-        _file = Path.Combine(directory, "readylink.json");
-        _data = File.Exists(_file)
-            ? JsonSerializer.Deserialize<StoreData>(File.ReadAllText(_file), Json) ?? new StoreData()
-            : new StoreData();
+        _backend = backend;
+        var saved = backend.Load();
+        _data = saved is null ? new StoreData() : JsonSerializer.Deserialize<StoreData>(saved, Json) ?? new StoreData();
     }
 
-    /// <summary>Folder for data and uploads, or null when running in memory.</summary>
-    public string? Directory { get; }
+    /// <summary>A store that keeps nothing, for tests.</summary>
+    public Store() : this(new MemoryStorage()) { }
+
+    public string Describe => _backend.Describe;
 
     public T Read<T>(Func<StoreData, T> read)
     {
@@ -65,18 +60,14 @@ public sealed class Store
         lock (_gate)
         {
             var result = write(_data);
-            Save();
+            _backend.Save(JsonSerializer.Serialize(_data, Json));
             return result;
         }
     }
 
     public void Write(Action<StoreData> write) => Write<object?>(d => { write(d); return null; });
 
-    private void Save()
-    {
-        if (_file is null) return;
-        var tmp = _file + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(_data, Json));
-        File.Move(tmp, _file, overwrite: true);
-    }
+    public void PutBlob(string name, byte[] content) => _backend.PutBlob(name, content);
+    public byte[]? GetBlob(string name) => _backend.GetBlob(name);
+    public void DeleteBlob(string name) => _backend.DeleteBlob(name);
 }

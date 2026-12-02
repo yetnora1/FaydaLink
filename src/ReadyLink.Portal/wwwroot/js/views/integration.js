@@ -33,6 +33,8 @@ const tokens = (list, labels) => (list?.length
 export async function integration(el) {
   document.title = 'Fayda connection | ReadyLink';
   let data = null;
+  let exportTokens = [];
+  let newToken = null; // shown once, right after it's created
   let editing = null; // { req, env } while a client ID is being typed
   let lit = new Set(); // wires already lit, so only a newly offered environment animates
 
@@ -87,6 +89,37 @@ export async function integration(el) {
       </dl>
     </details>`;
 
+  // ReadyLink's own client: register it with Fayda once, then an administrator signs in with their own Fayda ID.
+  const signInTest = (e) => {
+    const t = e.testClient;
+    const last = t.lastTest;
+    const result = last ? html`
+      <p class="test-result">${light(last.ok ? 'pass' : 'fail')}<span><b>${last.ok ? 'Real sign-in passed' : 'Real sign-in failed'}</b>
+        <span class="muted small">${ago(last.at)}, ${last.by}</span><br>
+        <span class="small">${last.ok ? html`Fayda returned ${last.claims.join(', ') || 'no details'}.` : last.detail}</span></span></p>` : '';
+    return html`
+      <details class="offers signin-test" ${t.registration && !t.clientId ? 'open' : ''}>
+        <summary>Real sign-in test</summary>
+        ${t.registration ? html`
+          <ol class="mini-steps">
+            <li><span>Register ReadyLink with Fayda.</span>
+              <span class="row-actions"><button type="button" class="secondary" data-test-copy="${e.id}">Copy details</button>
+              <button type="button" class="secondary" data-test-download="${e.id}">Download</button></span></li>
+            <li><form class="test-client" data-env="${e.id}" novalidate>
+              <div class="field"><label for="tc-${e.id}">ReadyLink’s client ID</label>
+                <input id="tc-${e.id}" name="clientId" type="text" class="mono" value="${t.clientId ?? ''}" placeholder="From Fayda" autocomplete="off" spellcheck="false"></div>
+              <button type="submit" class="secondary">Save</button></form></li>
+            <li><button type="button" class="primary" data-test-signin="${e.id}" ${t.clientId ? '' : 'disabled'}>Sign in with Fayda</button></li>
+          </ol>
+          ${result}
+          <p class="hint">Only the names of the details returned are kept, never their values.
+            <button type="button" class="quiet" data-test-key="${e.id}" data-replace="true">New key</button></p>`
+        : html`
+          <p class="hint">Prove the whole connection with your own Fayda ID.</p>
+          <button type="button" class="secondary" data-test-key="${e.id}">Create ReadyLink’s key</button>`}
+      </details>`;
+  };
+
   const envCard = (e) => {
     const s = standing(e);
     const c = currentCheck(e);
@@ -110,6 +143,7 @@ export async function integration(el) {
         </form>
         ${c ? results(c) : ''}
         ${c?.discovery ? published(c.discovery) : ''}
+        ${c?.ok ? signInTest(e) : ''}
       </section>`;
   };
 
@@ -127,7 +161,7 @@ export async function integration(el) {
         <div class="row-actions"><button type="button" class="quiet" data-edit="${i.requestId}" data-env="${e.id}">Change</button>
         <button type="button" class="quiet danger-text" data-remove="${i.requestId}" data-env="${e.id}" data-name="${i.name}" data-envname="${e.name}">Remove</button></div></td>`;
     }
-    if (!i.registration) return html`<td><span class="muted small">No key yet</span></td>`;
+    if (!i.keyId) return html`<td><span class="muted small">No key yet</span></td>`;
     return html`<td><button type="button" class="secondary" data-edit="${i.requestId}" data-env="${e.id}">Add client ID</button></td>`;
   };
 
@@ -140,17 +174,40 @@ export async function integration(el) {
           <thead><tr><th>Institution</th><th>For Fayda</th>${data.environments.map((e) => html`<th>${e.name}</th>`)}</tr></thead>
           <tbody>${data.institutions.map((i) => html`<tr>
             <td><b>${i.name}</b><div class="muted small">${i.live ? 'Live' : 'Onboarding'}</div></td>
-            <td>${i.registration
-              ? html`<div class="row-actions"><button type="button" class="secondary" data-pack="${i.requestId}" aria-label="Copy registration details for ${i.name}">Copy</button><button type="button" class="secondary" data-pack-dl="${i.requestId}" aria-label="Download registration details for ${i.name}">Download</button></div>`
-              : html`<span class="muted small">No key yet</span>`}</td>
+            <td><div class="row-actions"><button type="button" class="secondary" data-pack="${i.requestId}" aria-label="Copy registration details for ${i.name}">Copy</button><button type="button" class="secondary" data-pack-dl="${i.requestId}" aria-label="Download registration details for ${i.name}">Download</button></div></td>
             ${data.environments.map((e) => credCell(i, e))}
           </tr>`)}</tbody>
         </table></div>`
       : html`<p class="empty">No institutions yet.</p>`}
     </section>`;
 
+  const exportsSection = () => html`
+    <section class="card section" aria-labelledby="ex-h">
+      <h2 id="ex-h">Exports</h2>
+      <p class="muted">Read-only, for FaydaVerse’s partner portal and pilot reports.</p>
+      <div class="row-actions">
+        <a class="button secondary" href="/api/export/measures.csv" download>Measures (CSV)</a>
+        <a class="button secondary" href="/api/export/requests" download="readylink-records.json">Records (JSON)</a>
+      </div>
+      ${newToken ? html`<div class="callout ok section-gap" role="status"><div class="grow">
+        <p><b>Copy this token now.</b> It won’t be shown again.</p>
+        <span class="copyline"><code>${newToken}</code><button type="button" class="secondary copy" data-copy="${newToken}">Copy</button></span></div></div>` : ''}
+      <form id="tok-form" class="toolbar invite-row" novalidate>
+        <div class="field"><label for="tok-name">New token for</label><input id="tok-name" name="name" type="text" placeholder="FaydaVerse partner portal"></div>
+        <button type="submit" class="secondary">Create token</button>
+      </form>
+      ${exportTokens.length ? html`<div class="table-wrap"><table>
+        <thead><tr><th>Token</th><th>Created</th><th>Last used</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>${exportTokens.map((t) => html`<tr>
+          <td><b>${t.name}</b><div class="muted small"><code>${t.prefix}…</code></div></td>
+          <td class="small">${fmtDate(t.createdAt)}<div class="muted">${t.createdBy}</div></td>
+          <td class="small">${t.lastUsedAt ? ago(t.lastUsedAt) : 'Never'}</td>
+          <td><button type="button" class="quiet danger-text" data-revoke="${t.id}" data-name="${t.name}">Revoke</button></td>
+        </tr>`)}</tbody></table></div>` : ''}
+    </section>`;
+
   const draw = async () => {
-    data = await api('/api/admin/integration');
+    [data, exportTokens] = await Promise.all([api('/api/admin/integration'), api('/api/admin/export-tokens')]);
     mount(el, html`
       <div class="page-head">
         <div><p class="eyebrow">Administration</p><h1 tabindex="-1">Fayda connection</h1>
@@ -160,7 +217,9 @@ export async function integration(el) {
       ${route()}
       <p class="hint guard">Checks only read public settings, over https.</p>
       <div class="envs">${data.environments.map(envCard)}</div>
-      ${institutions()}`);
+      ${institutions()}
+      ${exportsSection()}`);
+    newToken = null;
   };
 
   const inst = (id) => data.institutions.find((i) => i.requestId === id);
@@ -251,6 +310,69 @@ export async function integration(el) {
       } catch (err) { toast(err.message); }
     });
   });
+
+  on(el, '[data-copy]', 'click', (e, b) => copy(b.dataset.copy, b));
+  on(el, '#tok-form', 'submit', (e, form) => {
+    e.preventDefault();
+    withBusy(form.querySelector('[type=submit]'), async () => {
+      clearErrors(form);
+      try {
+        ({ token: newToken } = await api('/api/admin/export-tokens', { method: 'POST', body: { name: form.querySelector('[name=name]').value } }));
+        await redraw('#ex-h');
+      } catch (err) { showError(form, err); }
+    });
+  });
+  on(el, '[data-revoke]', 'click', (e, b) => {
+    if (!window.confirm(`Revoke the token for ${b.dataset.name}? Anything using it stops working.`)) return;
+    withBusy(b, async () => {
+      try {
+        await api(`/api/admin/export-tokens/${b.dataset.revoke}`, { method: 'DELETE' });
+        toast('Token revoked');
+        await redraw();
+      } catch (err) { toast(err.message); }
+    });
+  });
+
+  const env = (id) => data.environments.find((x) => x.id === id);
+  on(el, '[data-test-key]', 'click', (e, b) => {
+    if (b.dataset.replace && !window.confirm('Make a new key? You’ll need to register ReadyLink with Fayda again.')) return;
+    withBusy(b, async () => {
+      try {
+        await api(`/api/admin/integration/environments/${b.dataset.testKey}/test-client/key`, { method: 'POST' });
+        toast('Key created');
+        await redraw();
+      } catch (err) { toast(err.message); }
+    });
+  });
+  on(el, '[data-test-copy]', 'click', (e, b) => copy(JSON.stringify(env(b.dataset.testCopy).testClient.registration, null, 2), b));
+  on(el, '[data-test-download]', 'click', (e, b) =>
+    download(`readylink-fayda-${b.dataset.testDownload}-registration.json`, JSON.stringify(env(b.dataset.testDownload).testClient.registration, null, 2)));
+  on(el, '.test-client', 'submit', (e, form) => {
+    e.preventDefault();
+    withBusy(form.querySelector('[type=submit]'), async () => {
+      clearErrors(form);
+      try {
+        await api(`/api/admin/integration/environments/${form.dataset.env}/test-client`, {
+          method: 'PUT', body: { clientId: form.querySelector('[name=clientId]').value },
+        });
+        toast('Client ID saved');
+        await redraw(`[data-test-signin="${form.dataset.env}"]`);
+      } catch (err) { showError(form, err); }
+    });
+  });
+  on(el, '[data-test-signin]', 'click', (e, b) => withBusy(b, async () => {
+    try {
+      const { url } = await api(`/api/admin/integration/environments/${b.dataset.testSignin}/test-signin`, { method: 'POST' });
+      window.location.assign(url);
+    } catch (err) { toast(err.message); }
+  }));
+
+  // Back from Fayda: say how it went, then tidy the address.
+  const outcome = new URLSearchParams(location.hash.split('?')[1] ?? '').get('signin');
+  if (outcome) {
+    toast({ passed: 'Real sign-in passed', failed: 'Real sign-in failed. See the result below.', expired: 'That sign-in test expired. Start a new one.' }[outcome] ?? '');
+    history.replaceState(null, '', '#/admin/integration');
+  }
 
   await draw();
 }

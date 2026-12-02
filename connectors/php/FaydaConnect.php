@@ -3,7 +3,7 @@
 // Part of ReadyLink. Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program. Not an official Fayda SDK.
 //
 // Authorization code flow with PKCE (S256), private_key_jwt client authentication,
-// RS256-signed ID tokens and signed (optionally encrypted: RSA-OAEP(-256) with A128/192/256GCM) user info.
+// RS256- or PS256-signed ID tokens and signed (optionally encrypted: RSA-OAEP(-256) with A128/192/256GCM) user info.
 //
 //   $fayda  = new FaydaConnect(['authority' => ..., 'clientId' => ..., 'redirectUri' => ..., 'signingKey' => ...]);
 //   $signIn = $fayda->beginSignIn();                       // redirect to $signIn['url'], keep $signIn in the session
@@ -245,7 +245,7 @@ final class FaydaConnect
         $header = json_decode(self::b64uDecode($parts[0]), true);
         $payload = json_decode(self::b64uDecode($parts[1]), true);
         if (!is_array($header) || !is_array($payload)) throw new FaydaConnectException('invalid_token', 'The token is not valid base64url JSON.');
-        if (($header['alg'] ?? null) !== 'RS256') throw new FaydaConnectException('invalid_signature', 'Tokens must be RS256-signed.');
+        if (!in_array($header['alg'] ?? null, ['RS256', 'PS256'], true)) throw new FaydaConnectException('invalid_signature', 'Tokens must be signed with RS256 or PS256.');
         for ($attempt = 0; $attempt < 2; $attempt++) {
             if ($this->jwks === null || $attempt === 1) {
                 [, $text] = ($this->http)('GET', $md['jwks_uri'], [], null);
@@ -253,8 +253,8 @@ final class FaydaConnect
             }
             foreach ($this->jwks as $jwk) {
                 if (isset($header['kid']) && ($jwk['kid'] ?? null) !== $header['kid']) continue;
-                $ok = openssl_verify($parts[0] . '.' . $parts[1], self::b64uDecode($parts[2]), self::publicKeyFromJwk($jwk), OPENSSL_ALGO_SHA256);
-                if ($ok !== 1) throw new FaydaConnectException('invalid_signature', 'A token from the provider failed its signature check.', 'Do not trust its contents.');
+                $ok = self::verifySignature($header['alg'], $parts[0] . '.' . $parts[1], self::b64uDecode($parts[2]), self::publicKeyFromJwk($jwk));
+                if (!$ok) throw new FaydaConnectException('invalid_signature', 'A token from the provider failed its signature check.', 'Do not trust its contents.');
                 return $payload;
             }
         }
@@ -294,6 +294,41 @@ final class FaydaConnect
         $plain = openssl_decrypt(self::b64uDecode($ct), $content[0], $cek, OPENSSL_RAW_DATA, self::b64uDecode($iv), self::b64uDecode($tag), $h);
         if ($plain === false) throw new FaydaConnectException('decryption_failed', 'The encrypted user info failed its integrity check.');
         return $plain;
+    }
+
+    /** RS256 through openssl; PS256 by hand (EMSA-PSS, RFC 8017 9.1.2, SHA-256, 32-byte salt), as openssl_verify has no PSS. */
+    private static function verifySignature(string $alg, string $input, string $signature, $publicKey): bool
+    {
+        if ($alg === 'RS256') return openssl_verify($input, $signature, $publicKey, OPENSSL_ALGO_SHA256) === 1;
+        if ($alg !== 'PS256') return false;
+        $modBits = openssl_pkey_get_details($publicKey)['bits'];
+        if (strlen($signature) !== intdiv($modBits + 7, 8) || !openssl_public_decrypt($signature, $em, $publicKey, OPENSSL_NO_PADDING)) return false;
+        $emBits = $modBits - 1;
+        $emLen = intdiv($emBits + 7, 8);
+        if (strlen($em) > $emLen) {
+            if ($em[0] !== "\x00") return false;
+            $em = substr($em, 1);
+        }
+        $hLen = 32;
+        $sLen = 32;
+        if ($emLen < $hLen + $sLen + 2 || substr($em, -1) !== "\xbc") return false;
+        $maskedDb = substr($em, 0, $emLen - $hLen - 1);
+        $h = substr($em, $emLen - $hLen - 1, $hLen);
+        $zeroBits = 8 * $emLen - $emBits;
+        if ((ord($maskedDb[0]) >> (8 - $zeroBits)) !== 0) return false;
+        $db = $maskedDb ^ self::mgf1($h, $emLen - $hLen - 1, 'sha256');
+        $db[0] = chr(ord($db[0]) & (0xFF >> $zeroBits));
+        $psLen = $emLen - $hLen - $sLen - 2;
+        if (trim(substr($db, 0, $psLen), "\x00") !== '' || $db[$psLen] !== "\x01") return false;
+        $salt = substr($db, -$sLen);
+        return hash_equals($h, hash('sha256', str_repeat("\x00", 8) . hash('sha256', $input, true) . $salt, true));
+    }
+
+    private static function mgf1(string $seed, int $len, string $algo): string
+    {
+        $out = '';
+        for ($i = 0; strlen($out) < $len; $i++) $out .= hash($algo, $seed . pack('N', $i), true);
+        return substr($out, 0, $len);
     }
 
     private static function oaepDecode(string $em, string $algo): string

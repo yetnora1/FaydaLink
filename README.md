@@ -13,14 +13,14 @@ Connecting usually runs as one long queue. ReadyLink runs **paperwork and techni
 | Part | Where | What it does |
 |---|---|---|
 | Portal | `src/ReadyLink.Portal` | ASP.NET Core 8: accounts, roles and two-step sign-in, the institution's guided journey, the onboarding team's queue and measures, administration, help, API. Plain HTML/CSS/JS front end in the look of the KAMA site (IBM Plex Sans, deep teal and mint), no build step. |
-| Fayda connection console | Administration → Integration | Connects ReadyLink to the **real** Fayda eSignet: checks each environment (sandbox, production) against what it publishes, offers it to institutions, prepares each institution's registration details for Fayda and records the client IDs Fayda issues. Gold-themed, administrators only. See [docs/INTEGRATION.md](docs/INTEGRATION.md). |
+| Fayda connection console | Administration → Integration | Connects ReadyLink to the **real** Fayda eSignet: checks each environment (sandbox, production) against what it publishes, offers it to institutions, prepares each institution's registration details for Fayda and records the client IDs Fayda issues. Administrators only. Includes a real sign-in test with ReadyLink's own client, and read-only exports (records, pilot measures, change feed) with revocable tokens for FaydaVerse's partner portal. See [docs/INTEGRATION.md](docs/INTEGRATION.md) and [docs/PARTNER-PORTAL.md](docs/PARTNER-PORTAL.md). |
 | NBE register | `src/ReadyLink.Portal/Domain/nbe-register.json` | All 153 financial institutions licensed by the National Bank of Ethiopia (32 banks, 18 insurers, 55 microfinance institutions, 6 capital goods finance companies, 21 payment system operators, 6 payment instrument issuers, 15 forex bureaus), from nbe.gov.et on 2 Dec 2026. Used only so institutions can pick themselves when registering. |
 | Test sign-in service | `src/ReadyLink.Portal/Simulator` | Behaves like eSignet (OpenID Connect): authorization code + PKCE (S256), `private_key_jwt`, RS256 ID tokens, signed and optionally encrypted (RSA-OAEP-256 + A256GCM) user info. Every request is reported to the institution's connection test with a plain-language fix. |
-| .NET connector | `src/ReadyLink.Connector` | Drop-in client, no NuGet dependencies. Like the Node and PHP connectors, it works unchanged against the test service and real Fayda, reads RSA-OAEP(-256) with A128/192/256GCM encrypted user info, handles language-tagged details (`name#en`) and has a built-in connection check. |
+| .NET connector | `src/ReadyLink.Connector` | Drop-in client, no NuGet dependencies. Like the Node and PHP connectors, it works unchanged against the test service and real Fayda, accepts RS256 and PS256 signatures (Fayda's sandbox has been seen signing with PS256), reads RSA-OAEP(-256) with A128/192/256GCM encrypted user info, handles language-tagged details (`name#en`) and has a built-in connection check. |
 | Node.js connector | `connectors/node/fayda-connect.mjs` | Single file, no npm dependencies (Node 18+). |
 | PHP connector | `connectors/php/FaydaConnect.php` | Single file, needs only the openssl extension (PHP 8.1+). |
 | Sample Bank | `samples/ReadyLink.SampleBank` | Optional code sample: a small "open an account" app using the .NET connector. Nothing is created unless you run it. |
-| Tests | `tests/ReadyLink.Tests`, `connectors/*/test.*` | 119 .NET tests (security, two-step sign-in and Fayda integration suites included) plus end-to-end checks for the Node and PHP connectors. |
+| Tests | `tests/ReadyLink.Tests`, `connectors/*/test.*` | 137 .NET tests (security, two-step sign-in, Fayda integration, real sign-in, exports and storage suites included) plus end-to-end checks for the Node and PHP connectors. |
 
 ## Run it
 
@@ -56,7 +56,7 @@ dotnet run               # http://localhost:5090
 ### Tests
 
 ```bash
-dotnet test                                     # 119 tests
+dotnet test                                     # 137 tests (set READYLINK_TEST_POSTGRES to include the PostgreSQL one)
 
 # with the portal running:
 node connectors/node/test.mjs http://localhost:5080
@@ -110,6 +110,7 @@ The brief's pilot measures are computed live in the onboarding team's view:
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `Storage:Postgres` or `DATABASE_URL` | not set | A PostgreSQL database for data, uploads and keys, as a `postgres://` URL or connection string. Takes the place of `Storage:Path`. |
 | `Storage:Path` | `App_Data` next to the app | Folder for data, encrypted uploads and data-protection keys. `memory` keeps nothing on disk. **Back up `keys/` with the data**: without it, documents and two-step secrets can't be decrypted. |
 | `Security:RequireHttps` | `true` (`false` in Development) | Redirect to https, send HSTS and mark cookies Secure. |
 | `Security:RequireTwoFactorForTeam` | `true` | Reviewers and administrators must use two-step sign-in. |
@@ -143,7 +144,9 @@ One ASP.NET Core process, no database. The `Dockerfile` runs it as an unprivileg
 | `Bootstrap__AdminPassword` | At least 12 characters (the normal password rules apply) |
 | `Bootstrap__AdminTotpSecret` | An authenticator key: at least 32 base32 characters. Leave it empty to set up the authenticator at each first sign-in. |
 
-The free plan has no disk: the service sleeps after 15 minutes idle, and waking or redeploying starts it empty. The administrator above is recreated on every start, with the same password and authenticator codes. Anything else (institutions, documents) is lost. To keep data, switch to a paid plan and add the disk shown in `render.yaml`.
+The free plan has no disk: the service sleeps after 15 minutes idle, and waking or redeploying starts it empty. The administrator above is recreated on every start, with the same password and authenticator codes.
+
+**To keep everything on the free plan,** create a free PostgreSQL database (for example at neon.tech, or Supabase's *session pooler* address) and set `DATABASE_URL` in Render to its connection URL. ReadyLink creates its three tables on first start and keeps data, uploaded documents and encryption keys there.
 
 ### Anywhere with Docker
 
@@ -156,9 +159,9 @@ docker run -p 8080:8080 -v readylink-data:/data readylink
 ## Prototype limits
 
 - **No email.** Invite and reset links are shown on screen to be passed on by hand.
-- **JSON-file storage, one instance.** Rate limits and test sign-in transactions live in memory. A pilot would use a database and shared state.
+- **One instance.** Data is one JSON document in a folder or a PostgreSQL row, saved on every change. Rate limits, test sign-in transactions and pending real sign-in tests live in memory.
 - **Example rules.** The document list and automatic-approval rules are examples; the real lists must come from FaydaVerse.
-- **The test service follows public MOSIP eSignet documentation.** It never connects to Fayda. The Integration console checks real Fayda environments (`esignet.ida.fayda.et` passes), but real client IDs come from Fayda's partner portal and are recorded by hand, and no sign-in with a real client ID has been done yet. Go-live approval does not itself issue production credentials. Fayda's user-info encryption algorithm must be confirmed with FaydaVerse.
+- **The test service follows public MOSIP eSignet documentation.** It never connects to Fayda. The Integration console checks real Fayda environments (`esignet.ida.fayda.et` passes). Real client IDs come from Fayda's partner portal and are recorded by hand. The real sign-in test is built and tested end to end against the test service, but needs one client ID for ReadyLink from FaydaVerse before it can run against Fayda. Fayda's user-info encryption algorithm must be confirmed with FaydaVerse.
 
 ## Folder map
 
@@ -174,6 +177,7 @@ src/ReadyLink.Portal/
 src/ReadyLink.Connector/          .NET connector (JOSE: JWK, JWS, JWE, PKCE)
 connectors/node, connectors/php   single-file connectors and their tests
 docs/INTEGRATION.md               connecting to the real Fayda service, for administrators and developers
+docs/PARTNER-PORTAL.md            exports and hand-over to FaydaVerse's partner portal
 samples/ReadyLink.SampleBank      optional demo app using the .NET connector
 tests/ReadyLink.Tests             xUnit tests, including the security, two-step and integration suites
 ```

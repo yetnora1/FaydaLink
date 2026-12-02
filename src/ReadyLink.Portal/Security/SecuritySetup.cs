@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
+using ReadyLink.Portal.Data;
 using ReadyLink.Portal.Domain;
 
 namespace ReadyLink.Portal.Security;
@@ -40,7 +41,7 @@ public static class SecuritySetup
 {
     public const string CsrfHeader = "X-CSRF-Token";
 
-    public static void AddReadyLinkSecurity(this WebApplicationBuilder builder, string? dataDir)
+    public static void AddReadyLinkSecurity(this WebApplicationBuilder builder, IStorageBackend backend, string? dataDir)
     {
         var options = builder.Configuration.GetSection("Security").Get<SecurityOptions>() ?? new SecurityOptions();
         builder.Services.AddSingleton(options);
@@ -48,8 +49,13 @@ public static class SecuritySetup
         builder.Services.AddHttpContextAccessor();
 
         // Keys that encrypt documents at rest, the test service's signing key and the cookies.
+        // They live with the data: in the database when there is one, otherwise next to the data folder.
         var dp = builder.Services.AddDataProtection().SetApplicationName("ReadyLink");
-        if (dataDir is not null)
+        if (backend is PostgresStorage db)
+        {
+            builder.Services.Configure<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(o => o.XmlRepository = db);
+        }
+        else if (dataDir is not null)
         {
             dp.PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDir, "keys")));
             if (OperatingSystem.IsWindows()) dp.ProtectKeysWithDpapi();

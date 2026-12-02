@@ -30,7 +30,7 @@ public sealed class JwsToken
         Payload[claim] is JsonValue v && v.TryGetValue<long>(out var l) ? l : null;
 }
 
-/// <summary>RS256 compact JSON Web Signatures (RFC 7515). Only RS256 is accepted on verify.</summary>
+/// <summary>Compact JSON Web Signatures (RFC 7515). Signs with RS256; verifies RS256 and PS256 only.</summary>
 public static class Jws
 {
     public static string Sign(JsonObject payload, RSA key, string? kid, string typ = "JWT") =>
@@ -64,14 +64,22 @@ public static class Jws
         return new JwsToken(parts[0] + "." + parts[1], Base64Url.Decode(parts[2]), header, payload);
     }
 
-    /// <summary>Checks an RS256 signature. Tokens with any other "alg" (including "none") are rejected.</summary>
+    /// <summary>
+    /// Checks an RS256 or PS256 signature (Fayda's sandbox has been seen signing ID tokens with PS256 while its
+    /// discovery document lists RS256). Any other "alg", including "none", is rejected.
+    /// </summary>
     public static bool Verify(JwsToken token, RSA key)
     {
-        if (!string.Equals(token.Alg, "RS256", StringComparison.Ordinal)) return false;
+        var padding = token.Alg switch
+        {
+            "RS256" => RSASignaturePadding.Pkcs1,
+            "PS256" => RSASignaturePadding.Pss,
+            _ => null,
+        };
+        if (padding is null) return false;
         try
         {
-            return key.VerifyData(Encoding.ASCII.GetBytes(token.SigningInput), token.Signature,
-                HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            return key.VerifyData(Encoding.ASCII.GetBytes(token.SigningInput), token.Signature, HashAlgorithmName.SHA256, padding);
         }
         catch (CryptographicException)
         {

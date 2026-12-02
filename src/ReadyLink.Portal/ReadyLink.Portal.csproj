@@ -25,5 +25,8 @@
   <ItemGroup>
     <Content Update="Domain/nbe-register.json" Link="nbe-register.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="8.0.6" />
+  </ItemGroup>
 
 </Project>

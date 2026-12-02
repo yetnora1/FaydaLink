@@ -38,6 +38,37 @@ public static class Rules
         return v;
     }
 
+    /// <summary>Optional text: empty becomes null; otherwise the length must fit.</summary>
+    public static string? OptionalText(string? value, string field, int min, int max)
+    {
+        var v = (value ?? "").Trim();
+        if (v.Length == 0) return null;
+        if (v.Length < min) throw PortalException.Invalid("This looks too short.", field);
+        if (v.Length > max) throw PortalException.Invalid($"Keep this under {max} characters.", field);
+        return v;
+    }
+
+    /// <summary>An optional phone number: digits with an optional leading +, spaces or dashes; 9 to 15 digits.</summary>
+    public static string? Phone(string? value, string field)
+    {
+        var v = (value ?? "").Trim();
+        if (v.Length == 0) return null;
+        var digits = v.Count(char.IsAsciiDigit);
+        if (v.Length > 24 || digits is < 9 or > 15 || !v.All(c => char.IsAsciiDigit(c) || c is '+' or ' ' or '-') || v.IndexOf('+') > 0)
+            throw PortalException.Invalid("Enter a phone number like +251 91 123 4567.", field);
+        return v;
+    }
+
+    /// <summary>An optional website: a full https address.</summary>
+    public static string? Website(string? value, string field)
+    {
+        var v = (value ?? "").Trim();
+        if (v.Length == 0) return null;
+        if (v.Length > 200 || !Uri.TryCreate(v, UriKind.Absolute, out var u) || u.Scheme != "https" || string.IsNullOrEmpty(u.Host))
+            throw PortalException.Invalid("Enter the full address, starting with https://", field);
+        return v;
+    }
+
     public static string Email(string? value, string field, string label)
     {
         var v = (value ?? "").Trim();
@@ -59,7 +90,9 @@ public static class Rules
     {
         var reasons = new List<string>();
         foreach (var c in Catalog.Claims.Where(c => c.Sensitive && claims.Contains(c.Key)))
-            reasons.Add($"You asked for {c.Label.ToLowerInvariant()}, which a person must review.");
+            reasons.Add(c.Key == "individual_id"
+                ? "You asked for the ID number. Copying or storing it is restricted, so a person checks why you need it."
+                : $"You asked for {c.Label.ToLowerInvariant()}, which a person must review.");
         foreach (var m in Catalog.AuthMethods.Where(m => m.Sensitive && methods.Contains(m.Key)))
             reasons.Add($"Sign-in by {m.Label.ToLowerInvariant()} needs a person to review it.");
         if (!Catalog.LicensedTypes.Contains(institutionType))

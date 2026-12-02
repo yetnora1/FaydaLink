@@ -2,7 +2,7 @@
 // Part of ReadyLink. Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program. Not an official Fayda SDK.
 //
 // Authorization code flow with PKCE (S256), private_key_jwt client authentication,
-// RS256-signed ID tokens and signed (optionally encrypted: RSA-OAEP(-256) with A128/192/256GCM) user info.
+// RS256- or PS256-signed ID tokens and signed (optionally encrypted: RSA-OAEP(-256) with A128/192/256GCM) user info.
 //
 //   const fayda = new FaydaConnect({ authority, clientId, redirectUri, signingKey });
 //   const signIn = await fayda.beginSignIn();               // redirect to signIn.url, keep signIn server-side
@@ -31,6 +31,13 @@ const b64u = (buf) => Buffer.from(buf).toString('base64url');
 const WRAP = { 'RSA-OAEP-256': 'sha256', 'RSA-OAEP': 'sha1' };
 const CONTENT = { A128GCM: ['aes-128-gcm', 16], A192GCM: ['aes-192-gcm', 24], A256GCM: ['aes-256-gcm', 32] };
 const sha256 = (data) => createHash('sha256').update(data).digest();
+
+/** Checks an RS256 or PS256 signature (Fayda's sandbox has signed ID tokens with PS256). Anything else is refused. */
+export function verifySignature(alg, input, key, signature) {
+  if (alg === 'RS256') return verify('sha256', Buffer.from(input), key, signature);
+  if (alg === 'PS256') return verify('sha256', Buffer.from(input), { key, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: 32 }, signature);
+  return false;
+}
 
 function readKey(key, label) {
   if (!key) return null;
@@ -302,13 +309,13 @@ export class FaydaConnect {
 
   async #verifyJws(compact, md) {
     const token = decodeJws(compact);
-    if (token.header.alg !== 'RS256') throw new FaydaConnectError('invalid_signature', `Tokens must be RS256-signed (got ${token.header.alg}).`);
+    if (!['RS256', 'PS256'].includes(token.header.alg)) throw new FaydaConnectError('invalid_signature', `Tokens must be signed with RS256 or PS256 (got ${token.header.alg}).`);
     for (let attempt = 0; attempt < 2; attempt++) {
       if (!this.#jwks || attempt === 1) this.#jwks = (await (await this.#fetch(md.jwks_uri)).json()).keys ?? [];
       const jwk = this.#jwks.find((k) => !token.header.kid || k.kid === token.header.kid);
       if (!jwk) continue;
       const key = createPublicKey({ key: jwk, format: 'jwk' });
-      if (!verify('sha256', Buffer.from(token.signingInput), key, token.signature)) {
+      if (!verifySignature(token.header.alg, token.signingInput, key, token.signature)) {
         throw new FaydaConnectError('invalid_signature', 'A token from the provider failed its signature check.', 'Do not trust its contents.');
       }
       return token;

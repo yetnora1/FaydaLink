@@ -1,7 +1,7 @@
 // End-to-end check of fayda-connect.mjs against a running ReadyLink portal.
 // Usage: node test.mjs [portal URL, default http://localhost:5080]
-import { generateKeyPairSync } from 'node:crypto';
-import { FaydaConnect, FaydaConnectError } from './fayda-connect.mjs';
+import { generateKeyPairSync, sign, constants } from 'node:crypto';
+import { FaydaConnect, FaydaConnectError, verifySignature } from './fayda-connect.mjs';
 
 const BASE = (process.argv[2] ?? 'http://localhost:5080').replace(/\/+$/, '');
 const REDIRECT = 'http://localhost:3000/callback';
@@ -130,6 +130,22 @@ await check('a forged state is refused before any network call', async () => {
   try { await fayda.completeSignIn({ code: 'x', state: 'forged' }, pending); throw new Error('expected a failure'); } catch (err) {
     expect(err.error === 'state_mismatch', `got ${err.message}`);
   }
+});
+
+await check('verifies RS256 and PS256 signatures and refuses tampering, other keys and other algorithms', async () => {
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const other = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey;
+  const input = 'eyJhbGciOiJQUzI1NiJ9.eyJzdWIiOiJ4In0';
+  const pss = { key: privateKey, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: 32 };
+  for (const [alg, signer] of [['RS256', privateKey], ['PS256', pss]]) {
+    const sig = sign('sha256', Buffer.from(input), signer);
+    expect(verifySignature(alg, input, publicKey, sig), `${alg}: a valid signature was refused`);
+    const bad = Buffer.from(sig); bad[10] ^= 1;
+    expect(!verifySignature(alg, input, publicKey, bad), `${alg}: a tampered signature was accepted`);
+    expect(!verifySignature(alg, input, other, sig), `${alg}: another key was accepted`);
+  }
+  expect(!verifySignature('none', input, publicKey, Buffer.alloc(0)), 'alg none was accepted');
+  expect(!verifySignature('HS256', input, publicKey, Buffer.alloc(32)), 'HS256 was accepted');
 });
 
 console.log(failures ? `\n${failures} failed` : '\nAll passed');

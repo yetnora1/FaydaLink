@@ -87,6 +87,17 @@ It contains only public information. Institutions' private keys never reach Read
 
 Paste the client ID Fayda issues under the right environment (letters, digits and `- _ . ~` only; one institution per client ID). The institution sees it on its testing page straight away, and the change is added to its timeline. Every check, environment change and client ID change is in the **Audit log** under *Fayda connection*.
 
+### 5. Prove it with a real sign-in
+
+Under *Real sign-in test* in an environment that passed its check:
+
+1. **Create ReadyLink's key.** ReadyLink makes its own RSA-2048 key pair for this environment; the private half is stored encrypted.
+2. **Register ReadyLink with Fayda** using *Copy details*. They hold ReadyLink's public key and its return address, `https://<your ReadyLink>/integration/callback/<environment>`.
+3. **Paste the client ID** Fayda issues for ReadyLink.
+4. **Sign in with Fayda** using your own Fayda ID. ReadyLink runs the whole flow with the .NET connector: PKCE, signed client assertion, token, ID token and user-info checks.
+
+Only the outcome and the *names* of the details Fayda returned are kept, never their values. Each test can be completed once, within 10 minutes. The return from Fayda doesn't need your session cookie: the single-use state ties it to the administrator who started it.
+
 ## For the institution's developers: switching over
 
 Change two settings: the **authority** and the **client ID**. Keep the same signing key. The connector reads every endpoint from the discovery document.
@@ -140,7 +151,7 @@ What the connectors send and check on every sign-in:
 
 - **Sign-in request:** `response_type=code`, `scope=openid profile`, `client_id`, `redirect_uri`, `state`, `nonce`, `code_challenge` (S256), `acr_values`, `claims` (the details you were approved for), `claims_locales` and `ui_locales` when set.
 - **Token request:** `grant_type=authorization_code`, the `code`, `code_verifier`, and a `client_assertion` signed RS256 with your private key: `iss` = `sub` = your client ID, `aud` = the token address, a unique `jti`, `iat`, and `exp` two minutes later.
-- **Checks:** the ID token's signature against Fayda's published keys, `iss`, `aud`, `exp`, `nonce` and `state`; the user info's signature; then decryption if you registered an encryption key.
+- **Checks:** the ID token's signature against Fayda's published keys (RS256, or PS256, which Fayda's sandbox has been seen using despite listing RS256), `iss`, `aud`, `exp`, `nonce` and `state`; the user info's signature; then decryption if you registered an encryption key. Any other algorithm, including `none`, is refused.
 - **Encrypted user info:** RSA-OAEP-256 or RSA-OAEP, with A128GCM, A192GCM or A256GCM. All three connectors have been tested decrypting both key-wrapping algorithms and Fayda's advertised A128GCM, and refusing tampered tokens.
 
 Real sign-ins use real people's identities. Test with your own staff, ask only for the details you were approved for, and keep the private key in a secret store, not in code.
@@ -168,6 +179,6 @@ Institutions get the offered environments and their own client IDs in `GET /api/
 
 ## Not yet proven
 
-- The live check has been run against `esignet.ida.fayda.et` and passes, but **no sign-in with a real Fayda client ID has been done yet**: that needs a client ID from FaydaVerse.
+- The live check has been run against `esignet.ida.fayda.et` and passes. The real sign-in test is built and tested end to end against the test service, but **no sign-in with a real Fayda client ID has been done yet**: that needs one client ID for ReadyLink from FaydaVerse.
 - Registering an app with Fayda is a hand-off through Fayda's partner portal. ReadyLink prepares the details but doesn't call Fayda's registration API.
 - Fayda's real user-info encryption algorithm is unknown until FaydaVerse confirms it. Until then, institutions should leave encryption off for the real service.

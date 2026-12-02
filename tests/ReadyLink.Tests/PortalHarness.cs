@@ -79,6 +79,9 @@ public sealed class PortalHarness : IDisposable
     public HttpClient? Institution { get; private set; }
 
     public IServiceProvider Services => _factory.Services;
+
+    /// <summary>Sends requests straight into the running portal (for standing in for outside services).</summary>
+    public HttpMessageHandler ServerHandler() => _factory.Server.CreateHandler();
     public string Authority => "http://localhost/sim";
 
     /// <summary>A fresh browser-like session (own cookie jar, automatic CSRF token).</summary>
@@ -170,7 +173,8 @@ public sealed class PortalHarness : IDisposable
         }, _factory.CreateClient());
 
     /// <summary>Plays the person: opens the sign-in page, signs in as a test person, allows sharing. Returns the callback query.</summary>
-    public async Task<Dictionary<string, string?>> SignInAtTestServiceAsync(string authorizationUrl, string person = "t1", string otp = "111111", string action = "allow")
+    public async Task<Dictionary<string, string?>> SignInAtTestServiceAsync(string authorizationUrl, string person = "t1", string otp = "111111", string action = "allow",
+        string expectedRedirect = Redirect)
     {
         var page = await Browser.GetAsync(authorizationUrl);
         var html = await page.Content.ReadAsStringAsync();
@@ -191,7 +195,7 @@ public sealed class PortalHarness : IDisposable
         }));
         Assert.Equal(HttpStatusCode.Redirect, consent.StatusCode);
         var location = consent.Headers.Location!.ToString();
-        Assert.StartsWith(Redirect, location);
+        Assert.StartsWith(expectedRedirect, location);
         var q = HttpUtility.ParseQueryString(new Uri(location).Query);
         return q.AllKeys.Where(k => k is not null).ToDictionary(k => k!, k => q[k]);
     }

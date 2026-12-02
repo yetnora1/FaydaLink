@@ -292,7 +292,8 @@ public class SecurityTests : IDisposable
             var data = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "readylink.json")))!;
             var simKey = data["SimulatorSigningKey"]!.GetValue<string>();
             Assert.DoesNotContain("\"d\"", simKey);
-            Assert.DoesNotContain("RSA", simKey);
+            Assert.DoesNotContain("\"kty\"", simKey);       // not the key itself: protected output is base64url, never JSON
+            Assert.False(simKey.TrimStart().StartsWith('{'));
             Assert.All(data["Users"]!.AsArray(), u => Assert.StartsWith("pbkdf2-sha256$", u!["PasswordHash"]!.GetValue<string>()));
         }
         finally

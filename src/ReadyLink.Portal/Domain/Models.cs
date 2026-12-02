@@ -137,6 +137,17 @@ public sealed class InstitutionProfile
     public string TechContactName { get; set; } = "";
     public string TechContactEmail { get; set; } = "";
     public string Stack { get; set; } = "dotnet";
+
+    // What FaydaVerse's partner portal asks for. Optional here; shown in the registration details.
+    public string? TechContactPhone { get; set; }
+    public string? LegalContactName { get; set; }
+    public string? LegalContactPhone { get; set; }
+    public string? RegistrationNumber { get; set; }
+    public string? TaxId { get; set; }
+    public string? LegislationNumber { get; set; }
+    public string? Website { get; set; }
+    public string? Address { get; set; }
+    public string? Description { get; set; }
 }
 
 public sealed class DocumentItem
@@ -262,6 +273,38 @@ public sealed class FaydaEnvironment
     public DateTimeOffset? UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
     public EnvironmentCheck? LastCheck { get; set; }
+
+    /// <summary>ReadyLink's own client in this environment, for a real sign-in test by an administrator.</summary>
+    public string? TestClientId { get; set; }
+    /// <summary>ReadyLink's private signing key for that client, encrypted with Data Protection.</summary>
+    public string? TestSigningKey { get; set; }
+    public SignInTest? LastSignInTest { get; set; }
+}
+
+/// <summary>A read-only key for another system (such as FaydaVerse's partner portal) to pull exports. Only its hash is kept.</summary>
+public sealed class ExportToken
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Hash { get; set; } = "";
+    /// <summary>The first characters, so people can tell tokens apart.</summary>
+    public string Prefix { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
+    public string CreatedBy { get; set; } = "";
+    public DateTimeOffset? LastUsedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+}
+
+/// <summary>The outcome of a real sign-in test. Only the names of the details returned are kept, never their values.</summary>
+public sealed class SignInTest
+{
+    public DateTimeOffset At { get; set; }
+    public bool Ok { get; set; }
+    public string Detail { get; set; } = "";
+    public List<string> Claims { get; set; } = new();
+    public string? Acr { get; set; }
+    public int Milliseconds { get; set; }
+    public string By { get; set; } = "";
 }
 
 public sealed class EnvironmentCheck

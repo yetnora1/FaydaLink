@@ -283,7 +283,9 @@ public class IntegrationTests
 
         var overview = (await admin.GetFromJsonAsync<JsonObject>(Console))!;
         var institutions = overview["institutions"]!.AsArray();
-        Assert.Null(institutions.Single(i => i!["requestId"]!.GetValue<string>() == waiting)!["registration"]);
+        var early = institutions.Single(i => i!["requestId"]!.GetValue<string>() == waiting)!["registration"]!;
+        Assert.Null(early["publicKey"]);                                         // no key yet, but the organisation details are ready
+        Assert.Equal("Dashen Bank", early["partnerPortal"]!["org_name"]!.GetValue<string>()[..11]);
         var pack = institutions.Single(i => i!["requestId"]!.GetValue<string>() == id)!["registration"]!;
 
         Assert.Equal("Test Bank app", pack["clientName"]!.GetValue<string>());

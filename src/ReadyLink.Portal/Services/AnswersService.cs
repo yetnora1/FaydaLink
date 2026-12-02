@@ -31,17 +31,17 @@ public sealed class AnswersService
             new[] { "documents", "licence", "license", "registration", "agreement", "upload", "pdf", "stamp" },
             new[]
             {
-                "Your business registration, your operating licence (or, for government agencies, the mandate letter that sets you up) and the signed data-sharing agreement.",
+                "Your registration certificate with your registration number and TIN, your NBE licence if you're a financial institution (government agencies send the legislation that sets them up instead), and FaydaVerse's Relying Party Agreement, signed.",
                 "Upload each as a PDF, PNG or JPG under 10 MB. Scan every page of the agreement, including the signature page, into one file.",
-                "This list is an example for the prototype; confirm the final list with the onboarding team.",
+                "FaydaVerse doesn't publish its full document list, so confirm it with the onboarding team.",
             }),
         new Article("data-access", "Which details can we ask for?", StageKey.DataAccess,
             new[] { "claims", "data", "details", "name", "birthdate", "photo", "picture", "approval", "policy", "kyc" },
             new[]
             {
-                "Ask only for what your service needs. Name, date of birth, gender, phone number, email and address are standard identity details.",
+                "Ask only for what your service needs: the law requires data minimisation. Name, date of birth, gender, phone number, email, nationality and address are standard identity details.",
                 "Licensed banks, microfinance institutions, insurers, payment companies and telecoms are approved straight away when they ask only for standard details and one-time-code sign-in.",
-                "A person reviews requests for the photo, for fingerprint or face sign-in, and requests from organisations without a licence. You'll see why before you send it.",
+                "A person reviews requests for the photo or the ID number, fingerprint or face sign-in, and requests from organisations without a licence. You'll see why before you send it.",
             }),
         new Article("keys", "How do we create our signing keys?", StageKey.Keys,
             new[] { "keys", "key", "jwk", "pem", "rsa", "generate", "private", "public", "certificate" },
@@ -50,6 +50,7 @@ public sealed class AnswersService
                 "Your app proves it's really you by signing a short message with a private key. Fayda checks the signature with your public key.",
                 "Use 'Create keys here': your browser makes a 2048-bit RSA key pair, and the private key never leaves your computer. Save it somewhere safe, such as your secret store, and send us only the public key.",
                 "Already have keys? Paste the public key as a JWK or PEM, or upload your certificate. Never send us a private key.",
+                "Fayda partner certificates are RSA-2048 and valid for a year. Renewing with a new key pair stops old signatures working, so update your app on the same day.",
             }),
         new Article("key-mismatch", "Our certificate and key don't match", StageKey.Keys,
             new[] { "certificate", "mismatch", "match", "modulus", "different", "key" },
@@ -72,7 +73,7 @@ public sealed class AnswersService
             new[]
             {
                 "When you swap the code for tokens, you send a short JWT signed with your private key (RS256). This replaces a client secret.",
-                "Set iss and sub to your client ID, aud to the token endpoint address from the discovery document, a fresh random jti every time, iat to now and exp a minute or two ahead.",
+                "Set iss and sub to your client ID, aud to the token endpoint address from the discovery document, a fresh random jti every time, iat to now and exp a minute or two ahead (Fayda allows at most 5 minutes).",
                 "Our connectors build this for you.",
             }),
         new Article("invalid-client", "We get invalid_client", StageKey.Testing,
@@ -103,7 +104,7 @@ public sealed class AnswersService
             new[]
             {
                 "User details come back signed by Fayda, so you can prove they weren't changed. Check the signature with the keys from the jwks_uri in the discovery document.",
-                "If you registered an encryption key, the signed details arrive encrypted (RSA-OAEP-256 with A256GCM). Decrypt with your encryption private key first, then check the signature.",
+                "If you registered an encryption key, the signed details arrive encrypted (RSA-OAEP-256, with A128GCM on Fayda). Decrypt with your encryption private key first, then check the signature. Our connectors do both.",
             }),
         new Article("state-nonce", "What must we store during a sign-in?", StageKey.Testing,
             new[] { "state", "nonce", "session", "store", "pkce", "verifier", "csrf" },
@@ -132,6 +133,28 @@ public sealed class AnswersService
             {
                 "The test sign-in page lists made-up people. Pick one, then use the one-time code 111111, or press 'Simulate a fingerprint' if your app asked for biometric sign-in.",
                 "There's also a person whose sign-in fails, so you can check how your app handles errors.",
+            }),
+        new Article("data-rules", "What may we do with the details we receive?", null,
+            new[] { "rules", "law", "privacy", "store", "keep", "log", "fan", "fin", "id number", "consent", "proclamation", "retention" },
+            new[]
+            {
+                "Use them only for the purpose you were approved for, and keep only what you need. Ethiopia's Personal Data Protection Proclamation (No. 1321/2024) and Digital Identification Proclamation (No. 1284/2023) apply.",
+                "Don't copy or store a person's ID number (FAN or FIN), and don't ask customers for printouts or photocopies of their Fayda ID.",
+                "Don't log tokens, client assertions or the details themselves. The sub value is different for every app, so it can't be used to match a person across services.",
+            }),
+        new Article("banks-ethswitch", "We're a bank. Do we connect here or through EthSwitch?", null,
+            new[] { "bank", "ethswitch", "verifayda", "account", "linking", "nbe", "kyc", "fan" },
+            new[]
+            {
+                "For linking customer accounts to Fayda, the National Bank's December 2025 instruction moves banks to VeriFayda 2, run through EthSwitch.",
+                "Use this path for signing people in to your apps and services with Fayda (eSignet). Many banks need both. The onboarding team confirms the right route for you.",
+            }),
+        new Article("consent-timeout", "The person's sign-in times out", StageKey.Testing,
+            new[] { "timeout", "expired", "consent", "slow", "otp", "minutes", "session" },
+            new[]
+            {
+                "Fayda's consent screen expires after about two minutes. Ask people to have their phone ready for the one-time code before they start.",
+                "If it expires, start a fresh sign-in. Codes and state values can't be reused.",
             }),
         new Article("real-fayda", "How do we move from the test service to the real Fayda service?", StageKey.Testing,
             new[] { "real", "production", "sandbox", "esignet", "fayda", "live", "switch", "client", "authority", "issuer" },

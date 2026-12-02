@@ -67,8 +67,10 @@ public static class Catalog
         new("gender", "Gender", "As registered.", false),
         new("phone_number", "Phone number", "The number linked to their Fayda record.", false),
         new("email", "Email", "If they registered one.", false),
-        new("address", "Address", "Region, city and sub-city.", false),
+        new("address", "Address", "Region, zone, woreda and kebele.", false),
+        new("nationality", "Nationality", "As registered.", false),
         new("picture", "Photo", "Their registered face photo. Needs review.", true),
+        new("individual_id", "ID number", "Their Fayda number. Copying or storing it is restricted. Needs review.", true),
     };
 
     public static readonly AuthMethodInfo[] AuthMethods =
@@ -79,11 +81,11 @@ public static class Catalog
 
     public static readonly DocumentRequirement[] Documents =
     {
-        new("registration", "Business registration", "Your commercial registration or establishment document."),
+        new("registration", "Registration and TIN", "Your registration certificate, showing your registration number and TIN."),
         new("licence", "NBE licence", "Your current licence from the National Bank of Ethiopia.",
             new[] { "Bank", "Insurer", "Microfinance", "CapitalGoods", "PaymentOperator", "PaymentIssuer", "ForexBureau" }),
-        new("mandate", "Mandate letter", "The proclamation or letter that sets up your agency.", new[] { "Government" }),
-        new("agreement", "Signed data-sharing agreement", "Signed by an authorised person in your organisation."),
+        new("mandate", "Establishment legislation", "The proclamation or regulation that sets up your agency.", new[] { "Government" }),
+        new("agreement", "Signed Relying Party Agreement", "FaydaVerse's agreement, signed by someone allowed to sign for you."),
     };
 
     public static IEnumerable<DocumentRequirement> DocumentsFor(string type) =>

@@ -120,12 +120,15 @@ const ACTIONS = {
   'account.recovery_codes_renewed': 'Recovery codes renewed',
   'integration.environment_updated': 'Fayda environment changed', 'integration.checked': 'Fayda environment checked',
   'integration.credential_set': 'Fayda client ID recorded', 'integration.credential_removed': 'Fayda client ID removed',
+  'integration.test_client_key': 'Sign-in test key created', 'integration.test_client_id': 'Sign-in test client ID saved',
+  'integration.signin_test_started': 'Real sign-in test started', 'integration.signin_test': 'Real sign-in test finished',
+  'export.token_created': 'Export token created', 'export.token_revoked': 'Export token revoked',
 };
 
 const FILTERS = [
   ['', 'Everything'], ['account.sign', 'Sign-in activity'], ['account.', 'Accounts'], ['document.', 'Documents'],
   ['review.', 'Reviews'], ['keys.', 'Keys'], ['app.', 'Test apps'], ['data_access.', 'Data requests'], ['golive.', 'Go-live'],
-  ['integration.', 'Fayda connection'],
+  ['integration.', 'Fayda connection'], ['export.', 'Exports'],
 ];
 
 export async function audit(el) {

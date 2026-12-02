@@ -149,5 +149,38 @@ check('a wrong signing key fails with invalid_client and a hint', function () us
     catch (FaydaConnectException $e) { expect($e->error === 'invalid_client' && str_contains((string)$e->hint, 'private key'), $e->getMessage()); }
 });
 
+check('verifies RS256 and PS256 signatures and refuses tampering, other keys and other algorithms', function () {
+    $key = newKey('sig');
+    $other = newKey('sig');
+    $priv = openssl_pkey_get_private($key['pem']);
+    $pub = openssl_pkey_get_public(openssl_pkey_get_details($priv)['key']);
+    $otherPub = openssl_pkey_get_public(openssl_pkey_get_details(openssl_pkey_get_private($other['pem']))['key']);
+    $input = 'eyJhbGciOiJQUzI1NiJ9.eyJzdWIiOiJ4In0';
+    $verify = new ReflectionMethod(FaydaConnect::class, 'verifySignature');
+    $verify->setAccessible(true);
+
+    openssl_sign($input, $rs, $priv, OPENSSL_ALGO_SHA256);
+    // PS256 made by hand (EMSA-PSS-ENCODE, RFC 8017 9.1.1), because PHP's openssl can't sign with PSS.
+    $emLen = 256;
+    $salt = random_bytes(32);
+    $h = hash('sha256', str_repeat("\x00", 8) . hash('sha256', $input, true) . $salt, true);
+    $db = str_repeat("\x00", $emLen - 32 - 32 - 2) . "\x01" . $salt;
+    $mask = '';
+    for ($i = 0; strlen($mask) < strlen($db); $i++) $mask .= hash('sha256', $h . pack('N', $i), true);
+    $masked = $db ^ substr($mask, 0, strlen($db));
+    $masked[0] = chr(ord($masked[0]) & 0x7F);
+    openssl_private_encrypt($masked . $h . "\xbc", $ps, $priv, OPENSSL_NO_PADDING);
+
+    foreach (['RS256' => $rs, 'PS256' => $ps] as $alg => $sig) {
+        expect($verify->invoke(null, $alg, $input, $sig, $pub), "$alg: a valid signature was refused");
+        $bad = $sig;
+        $bad[10] = chr(ord($bad[10]) ^ 1);
+        expect(!$verify->invoke(null, $alg, $input, $bad, $pub), "$alg: a tampered signature was accepted");
+        expect(!$verify->invoke(null, $alg, $input, $sig, $otherPub), "$alg: another key was accepted");
+    }
+    expect(!$verify->invoke(null, 'none', $input, '', $pub), 'alg none was accepted');
+    expect(!$verify->invoke(null, 'HS256', $input, str_repeat('a', 32), $pub), 'HS256 was accepted');
+});
+
 echo $failures ? "\n$failures failed\n" : "\nAll passed\n";
 exit($failures ? 1 : 0);

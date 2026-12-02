@@ -10,7 +10,9 @@ using ReadyLink.Portal.Security;
 
 namespace ReadyLink.Portal.Services;
 
-public sealed record ProfileInput(string? UseCase, string? TechContactName, string? TechContactEmail, string? Stack);
+public sealed record ProfileInput(string? UseCase, string? TechContactName, string? TechContactEmail, string? Stack,
+    string? TechContactPhone = null, string? LegalContactName = null, string? LegalContactPhone = null, string? RegistrationNumber = null,
+    string? TaxId = null, string? LegislationNumber = null, string? Website = null, string? Address = null, string? Description = null);
 public sealed record DataAccessInput(List<string>? Claims, List<string>? AuthMethods, string? Purpose);
 public sealed record KeysInput(string? PublicKey, string? Certificate);
 public sealed record AppInput(string? AppName, List<string>? RedirectUris, string? EncryptionPublicKey);
@@ -110,11 +112,11 @@ public sealed class OnboardingService
         {
             var r = Find(d, id, a);
             var doc = r.Documents.FirstOrDefault(x => x.Id == docId) ?? throw PortalException.NotFound("That document wasn't found.");
-            return (doc, _store.Directory is null ? null : Path.Combine(_store.Directory, "uploads", r.Id, doc.Id + ".bin"));
+            return (doc, $"{r.Id}/{doc.Id}");
         });
-        if (path is null || !File.Exists(path)) return null;
+        if (_store.GetBlob(path) is not { } stored) return null;
         byte[] content;
-        try { content = _files.Unprotect(File.ReadAllBytes(path)); }
+        try { content = _files.Unprotect(stored); }
         catch (CryptographicException) { throw new PortalException(500, "This document couldn't be decrypted. The server's keys may have changed."); }
         _audit.Write(a, "document.opened", $"Opened {doc.FileName}.", doc.Id);
         return new DocumentFile(content, doc.FileName, doc.ContentType);
@@ -130,6 +132,15 @@ public sealed class OnboardingService
         var techName = Rules.Text(input.TechContactName, "techContactName", "a technical contact name", 2, 120);
         var techEmail = Rules.Email(input.TechContactEmail, "techContactEmail", "a technical contact email");
         var stack = Rules.OneOf(input.Stack, Catalog.Stacks, "stack", "what your team builds with");
+        var techPhone = Rules.Phone(input.TechContactPhone, "techContactPhone");
+        var legalName = Rules.OptionalText(input.LegalContactName, "legalContactName", 2, 120);
+        var legalPhone = Rules.Phone(input.LegalContactPhone, "legalContactPhone");
+        var regNo = Rules.OptionalText(input.RegistrationNumber, "registrationNumber", 2, 60);
+        var tin = Rules.OptionalText(input.TaxId, "taxId", 4, 30);
+        var legislation = Rules.OptionalText(input.LegislationNumber, "legislationNumber", 2, 60);
+        var website = Rules.Website(input.Website, "website");
+        var address = Rules.OptionalText(input.Address, "address", 4, 200);
+        var description = Rules.OptionalText(input.Description, "description", 10, 600);
         _store.Write(d =>
         {
             var r = Find(d, id, a);
@@ -138,6 +149,15 @@ public sealed class OnboardingService
             r.Profile.TechContactName = techName;
             r.Profile.TechContactEmail = techEmail;
             r.Profile.Stack = stack;
+            r.Profile.TechContactPhone = techPhone;
+            r.Profile.LegalContactName = legalName;
+            r.Profile.LegalContactPhone = legalPhone;
+            r.Profile.RegistrationNumber = regNo;
+            r.Profile.TaxId = tin;
+            r.Profile.LegislationNumber = legislation;
+            r.Profile.Website = website;
+            r.Profile.Address = address;
+            r.Profile.Description = description;
             Log(r, a, "Updated the connection details.");
             _audit.Record(d, a, "request.updated", "Updated the connection details.", r.Id);
         });
@@ -580,20 +600,9 @@ public sealed class OnboardingService
     internal static string NewId(string prefix) =>
         prefix + new string(Enumerable.Range(0, 10).Select(_ => IdAlphabet[RandomNumberGenerator.GetInt32(IdAlphabet.Length)]).ToArray());
 
-    private void SaveFile(string requestId, string docId, byte[] encrypted)
-    {
-        if (_store.Directory is null) return;
-        var dir = Path.Combine(_store.Directory, "uploads", requestId);
-        Directory.CreateDirectory(dir);
-        File.WriteAllBytes(Path.Combine(dir, docId + ".bin"), encrypted);
-    }
+    private void SaveFile(string requestId, string docId, byte[] encrypted) => _store.PutBlob($"{requestId}/{docId}", encrypted);
 
-    private void DeleteFile(string requestId, string docId)
-    {
-        if (_store.Directory is null) return;
-        var path = Path.Combine(_store.Directory, "uploads", requestId, docId + ".bin");
-        if (File.Exists(path)) File.Delete(path);
-    }
+    private void DeleteFile(string requestId, string docId) => _store.DeleteBlob($"{requestId}/{docId}");
 
     /// <summary>Keeps letters, digits, spaces, dots, dashes and underscores, and forces the extension to match the real file type.</summary>
     internal static string SafeFileName(string? name, string contentType)

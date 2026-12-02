@@ -1,5 +1,8 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
+using Microsoft.AspNetCore.DataProtection;
+using ReadyLink.Connector;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ReadyLink.Connector.Jose;
@@ -11,6 +14,7 @@ namespace ReadyLink.Portal.Services;
 
 public sealed record EnvironmentInput(string? Issuer, bool? Enabled);
 public sealed record CredentialInput(string? ClientId, string? Note);
+public sealed record TestClientInput(string? ClientId);
 
 /// <summary>
 /// The connection to the real Fayda sign-in service (eSignet). Administrators set the issuer of each environment,
@@ -26,24 +30,33 @@ public sealed class IntegrationService
 
     private static readonly string[] StandardClaims = { "name", "birthdate", "gender", "phone_number" };
 
+    /// <summary>Where Fayda sends an administrator back after a real sign-in test: {site}/integration/callback/{environment}.</summary>
+    public const string CallbackPath = "/integration/callback";
+
     private readonly Store _store;
     private readonly AuditLog _audit;
     private readonly TimeProvider _time;
     private readonly IHttpClientFactory _http;
+    private readonly IDataProtector _testKeys;
+    private readonly ConcurrentDictionary<string, PendingTest> _pending = new();
 
-    public IntegrationService(Store store, AuditLog audit, TimeProvider time, IHttpClientFactory http)
+    private sealed record PendingTest(string EnvironmentId, string By, string Issuer, string ClientId, string ProtectedKey,
+        string RedirectUri, SignInRequest Request, DateTimeOffset Expires);
+
+    public IntegrationService(Store store, AuditLog audit, TimeProvider time, IHttpClientFactory http, IDataProtectionProvider protection)
     {
         _store = store;
         _audit = audit;
         _time = time;
         _http = http;
+        _testKeys = protection.CreateProtector("ReadyLink.FaydaTestClient");
     }
 
     private DateTimeOffset Now => _time.GetUtcNow();
 
     // ---------------------------------------------------------------- views
 
-    public JsonObject Overview(Actor a)
+    public JsonObject Overview(Actor a, string siteUrl)
     {
         RequireAdmin(a);
         return _store.Read(d =>
@@ -58,7 +71,12 @@ public sealed class IntegrationService
                     ["userinfoEncryptionAlgs"] = new JsonArray(Jwe.SupportedAlgs.Select(x => (JsonNode)x!).ToArray()),
                     ["userinfoEncryptionEncs"] = new JsonArray(Jwe.SupportedEncs.Select(x => (JsonNode)x!).ToArray()),
                 },
-                ["environments"] = new JsonArray(envs.Select(e => (JsonNode)EnvironmentView(e, full: true)).ToArray()),
+                ["environments"] = new JsonArray(envs.Select(e =>
+                {
+                    var view = EnvironmentView(e, full: true);
+                    view["testClient"] = TestClientView(e, siteUrl);
+                    return (JsonNode)view;
+                }).ToArray()),
                 ["institutions"] = new JsonArray(d.Requests.OrderBy(r => r.Profile.Name).Select(r => (JsonNode)new JsonObject
                 {
                     ["requestId"] = r.Id,
@@ -87,9 +105,8 @@ public sealed class IntegrationService
     /// What Fayda's partner portal needs to register this institution's app, in the field names of eSignet's
     /// OIDC client API: name, public key, return addresses, details, sign-in methods and how the client authenticates.
     /// </summary>
-    public static JsonObject? RegistrationPack(OnboardingRequest r)
+    public static JsonObject RegistrationPack(OnboardingRequest r)
     {
-        if (r.Keys.PublicJwk is null) return null;
         var acrs = (r.DataAccess.AuthMethods.Count > 0 ? r.DataAccess.AuthMethods : new List<string> { "otp" })
             .Select(m => Catalog.AuthMethods.First(x => x.Key == m).Acr);
         var redirects = r.GoLive.ProductionRedirectUris.Count > 0 ? r.GoLive.ProductionRedirectUris : r.App.RedirectUris;
@@ -97,13 +114,33 @@ public sealed class IntegrationService
         {
             ["clientName"] = string.IsNullOrEmpty(r.App.AppName) ? r.Profile.Name : r.App.AppName,
             ["organisation"] = r.Profile.Name,
-            ["publicKey"] = JsonNode.Parse(r.Keys.PublicJwk.ToJson()),
+            ["publicKey"] = r.Keys.PublicJwk is null ? null : JsonNode.Parse(r.Keys.PublicJwk.ToJson()), // none until they add a key
             ["redirectUris"] = new JsonArray(redirects.Select(u => (JsonNode)u!).ToArray()),
             ["userClaims"] = new JsonArray(r.DataAccess.Claims.Select(c => (JsonNode)c!).ToArray()),
             ["authContextRefs"] = new JsonArray(acrs.Select(c => (JsonNode)c!).ToArray()),
             ["grantTypes"] = new JsonArray("authorization_code"),
             ["clientAuthMethods"] = new JsonArray("private_key_jwt"),
             ["userinfoEncryptionKey"] = r.App.EncryptionJwk is null ? null : JsonNode.Parse(r.App.EncryptionJwk.ToJson()),
+            // The organisation fields FaydaVerse's partner portal asks for, under the names its public web code uses
+            // (seen in partner.fayda.et's front end, not in published documentation). Empty ones are still missing.
+            ["partnerPortal"] = new JsonObject
+            {
+                ["org_name"] = r.Profile.Name,
+                ["org_type"] = r.Profile.Type,
+                ["registration_number"] = r.Profile.RegistrationNumber,
+                ["tax_id"] = r.Profile.TaxId,
+                ["establishment_legislation_no"] = r.Profile.LegislationNumber,
+                ["legal_contact_name"] = r.Profile.LegalContactName,
+                ["legal_contact_phone"] = r.Profile.LegalContactPhone,
+                ["technical_contact_name"] = r.Profile.TechContactName,
+                ["technical_contact_phone"] = r.Profile.TechContactPhone,
+                ["technical_contact_email"] = r.Profile.TechContactEmail,
+                ["use_case"] = r.Profile.UseCase,
+                ["organization_description"] = r.Profile.Description,
+                ["redirect_url"] = redirects.FirstOrDefault(),
+                ["website"] = r.Profile.Website,
+                ["address"] = r.Profile.Address,
+            },
         };
     }
 
@@ -235,7 +272,8 @@ public sealed class IntegrationService
                 authOk ? "private_key_jwt with RS256." : "private_key_jwt isn't offered.");
             Add("PKCE", L("code_challenge_methods_supported").Contains("S256") ? "pass" : "fail", "S256 is required.");
             Add("Authorization code flow", L("response_types_supported").Contains("code") ? "pass" : "fail", "response_type=code is required.");
-            Add("Signed tokens", L("id_token_signing_alg_values_supported").Contains("RS256") ? "pass" : "fail", "RS256 is required.");
+            var idAlgs = L("id_token_signing_alg_values_supported");
+            Add("Signed tokens", idAlgs.Contains("RS256") || idAlgs.Contains("PS256") ? "pass" : "fail", "RS256 or PS256 is required.");
 
             var missingClaims = StandardClaims.Where(c => !summary.Claims.Contains(c)).ToList();
             Add("Identity details", missingClaims.Count == 0 ? "pass" : "warn",
@@ -287,6 +325,137 @@ public sealed class IntegrationService
         });
         return (JsonObject)JsonSerializer.SerializeToNode(check, OnboardingService.ViewJson)!;
     }
+
+    // ---------------------------------------------------------------- real sign-in test
+
+    /// <summary>
+    /// ReadyLink's own client in an environment: its public key and return address for Fayda to register, the client
+    /// ID Fayda issued, and the last real sign-in test. Values of personal details are never kept.
+    /// </summary>
+    private JsonObject TestClientView(FaydaEnvironment e, string siteUrl)
+    {
+        var redirect = $"{siteUrl.TrimEnd('/')}{CallbackPath}/{e.Id}";
+        JsonNode? registration = null;
+        if (e.TestSigningKey is not null)
+        {
+            var publicKey = RsaJwk.Parse(_testKeys.Unprotect(e.TestSigningKey)).PublicOnly();
+            registration = new JsonObject
+            {
+                ["clientName"] = "ReadyLink connection test",
+                ["publicKey"] = JsonNode.Parse(publicKey.ToJson()),
+                ["redirectUris"] = new JsonArray(redirect),
+                ["userClaims"] = new JsonArray("name"),
+                ["authContextRefs"] = new JsonArray("mosip:idp:acr:generated-code"),
+                ["grantTypes"] = new JsonArray("authorization_code"),
+                ["clientAuthMethods"] = new JsonArray("private_key_jwt"),
+            };
+        }
+        return new JsonObject
+        {
+            ["redirectUri"] = redirect,
+            ["registration"] = registration,
+            ["clientId"] = e.TestClientId,
+            ["lastTest"] = e.LastSignInTest is null ? null : JsonSerializer.SerializeToNode(e.LastSignInTest, OnboardingService.ViewJson),
+        };
+    }
+
+    /// <summary>Creates ReadyLink's signing key for this environment (or a new one, which needs registering again).</summary>
+    public void PrepareTestClient(Actor a, string id)
+    {
+        RequireAdmin(a);
+        var key = RsaJwk.Generate();
+        _store.Write(d =>
+        {
+            var e = Environments(d).FirstOrDefault(x => x.Id == id) ?? throw PortalException.NotFound("That environment wasn't found.");
+            var replacing = e.TestSigningKey is not null;
+            e.TestSigningKey = _testKeys.Protect(key.ToJson());
+            if (replacing) e.TestClientId = null; // the old registration no longer matches
+            _audit.Record(d, a, "integration.test_client_key", $"{e.Name}: {(replacing ? "new" : "created")} ReadyLink's signing key {key.Kid} for sign-in tests.", e.Id);
+        });
+    }
+
+    public void SetTestClientId(Actor a, string id, TestClientInput input)
+    {
+        RequireAdmin(a);
+        var clientId = (input.ClientId ?? "").Trim();
+        if (clientId.Length > 0 && (clientId.Length is < 4 or > 200 || !clientId.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '~')))
+            throw PortalException.Invalid("Paste the client ID exactly as Fayda issued it: letters, digits, - _ . or ~ only.", "clientId");
+        _store.Write(d =>
+        {
+            var e = Environments(d).FirstOrDefault(x => x.Id == id) ?? throw PortalException.NotFound("That environment wasn't found.");
+            if (e.TestSigningKey is null) throw PortalException.Conflict("Create ReadyLink's key and register it with Fayda first.");
+            e.TestClientId = clientId.Length > 0 ? clientId : null;
+            _audit.Record(d, a, "integration.test_client_id", clientId.Length > 0 ? $"{e.Name}: recorded ReadyLink's client ID." : $"{e.Name}: removed ReadyLink's client ID.", e.Id);
+        });
+    }
+
+    /// <summary>Starts a real sign-in: returns Fayda's sign-in address. The pending sign-in lives in memory for 10 minutes.</summary>
+    public async Task<string> BeginTestSignInAsync(Actor a, string id, string siteUrl, CancellationToken ct)
+    {
+        RequireAdmin(a);
+        var (issuer, clientId, key) = _store.Read(d =>
+        {
+            var e = Environments(d).FirstOrDefault(x => x.Id == id) ?? throw PortalException.NotFound("That environment wasn't found.");
+            if (currentCheckFailed(e)) throw PortalException.Conflict("Run a check that passes first.");
+            if (e.TestSigningKey is null || e.TestClientId is null) throw PortalException.Conflict("Register ReadyLink with Fayda and add its client ID first.");
+            return (e.Issuer, e.TestClientId, e.TestSigningKey);
+        });
+        foreach (var (state, p) in _pending) if (p.Expires < Now) _pending.TryRemove(state, out _);
+        if (_pending.Count >= 50) throw PortalException.Conflict("Too many sign-in tests are waiting. Try again in a few minutes.");
+
+        var redirect = $"{siteUrl.TrimEnd('/')}{CallbackPath}/{id}";
+        SignInRequest request;
+        try { request = await TestClient(issuer, clientId, key, redirect).BeginSignInAsync(ct); }
+        catch (Exception ex) when (ex is FaydaConnectException or HttpRequestException or TaskCanceledException)
+        {
+            throw PortalException.Conflict($"Couldn't start the sign-in: {(ex is FaydaConnectException f ? f.Description : ex.Message)}");
+        }
+        _pending[request.State] = new PendingTest(id, a.Email, issuer, clientId, key, redirect, request, Now + TimeSpan.FromMinutes(10));
+        _store.Write(d => _audit.Record(d, a, "integration.signin_test_started", $"Started a real sign-in test at {issuer}.", id));
+        return request.AuthorizationUrl;
+
+        static bool currentCheckFailed(FaydaEnvironment e) => e.LastCheck is not { Ok: true } || e.LastCheck.Issuer != e.Issuer;
+    }
+
+    /// <summary>Finishes a sign-in test on Fayda's return. Keeps the outcome and the names of the details returned, not their values.</summary>
+    public async Task<SignInTest> CompleteTestSignInAsync(string id, IReadOnlyDictionary<string, string?> query, CancellationToken ct)
+    {
+        query.TryGetValue("state", out var state);
+        if (string.IsNullOrEmpty(state) || !_pending.TryRemove(state, out var p) || p.EnvironmentId != id || p.Expires < Now)
+            throw PortalException.Invalid("This sign-in test has expired or was already used. Start a new one from the Integration page.");
+
+        var watch = Stopwatch.StartNew();
+        var test = new SignInTest { At = Now, By = p.By };
+        try
+        {
+            var result = await TestClient(p.Issuer, p.ClientId, p.ProtectedKey, p.RedirectUri).CompleteSignInAsync(query, p.Request, ct);
+            test.Ok = true;
+            test.Acr = result.Acr;
+            test.Claims = result.Claims.Select(kv => kv.Key).Where(k => k != "sub").OrderBy(k => k, StringComparer.Ordinal).ToList();
+            test.Detail = "A real sign-in completed. The ID token and the details passed every check.";
+        }
+        catch (FaydaConnectException ex) { test.Detail = $"{ex.Error}: {ex.Description}"; }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { test.Detail = $"Couldn't reach Fayda: {ex.Message}"; }
+        test.Milliseconds = (int)watch.ElapsedMilliseconds;
+
+        _store.Write(d =>
+        {
+            var e = Environments(d).First(x => x.Id == id);
+            e.LastSignInTest = test;
+            _audit.Record(d, null, "integration.signin_test", $"{e.Name}: real sign-in test by {p.By} {(test.Ok ? "passed" : "failed")}. {(test.Ok ? $"Returned: {string.Join(", ", test.Claims)}." : test.Detail)}", id, test.Ok, p.By);
+        });
+        return test;
+    }
+
+    private FaydaConnectClient TestClient(string issuer, string clientId, string protectedKey, string redirect) => new(new FaydaConnectOptions
+    {
+        Authority = issuer,
+        ClientId = clientId,
+        RedirectUri = redirect,
+        SigningKey = RsaJwk.Parse(_testKeys.Unprotect(protectedKey)),
+        Claims = new List<string> { "name" },
+        AcrValues = "mosip:idp:acr:generated-code",
+    }, _http.CreateClient(SafeHttp.ClientName), _time);
 
     // ---------------------------------------------------------------- credentials
 

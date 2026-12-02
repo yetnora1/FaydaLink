@@ -19,14 +19,19 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
 });
 
-// "Storage:Path" = a folder for data, uploads and keys, or "memory" to keep nothing on disk.
+// Where data lives: "Storage:Postgres" (or DATABASE_URL) for a PostgreSQL database, otherwise "Storage:Path",
+// a folder for data, uploads and keys, or "memory" to keep nothing.
 var storage = builder.Configuration["Storage:Path"];
+var postgres = builder.Configuration["Storage:Postgres"] is { Length: > 0 } pg ? pg : Environment.GetEnvironmentVariable("DATABASE_URL");
 var dataDir = storage == "memory" ? null
     : string.IsNullOrWhiteSpace(storage) ? Path.Combine(builder.Environment.ContentRootPath, "App_Data") : storage;
+IStorageBackend backend = !string.IsNullOrWhiteSpace(postgres) && storage != "memory" ? new PostgresStorage(postgres)
+    : dataDir is null ? new MemoryStorage() : new FileStorage(dataDir);
 
-builder.AddReadyLinkSecurity(dataDir);
+builder.AddReadyLinkSecurity(backend, dataDir);
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton(_ => new Store(dataDir));
+builder.Services.AddSingleton(backend);
+builder.Services.AddSingleton(_ => new Store(backend));
 builder.Services.AddSingleton(_ => new InstitutionRegister(Path.Combine(AppContext.BaseDirectory, "nbe-register.json")));
 builder.Services.AddSingleton<AuditLog>();
 builder.Services.AddSingleton<AnswersService>();
@@ -35,6 +40,7 @@ builder.Services.AddSingleton<AuthService>();
 builder.Services.AddSingleton<MetricsService>();
 builder.Services.AddSingleton<SimulatorService>();
 builder.Services.AddSingleton<IntegrationService>();
+builder.Services.AddSingleton<ExportService>();
 // Reading a real Fayda environment's published settings. Private and local addresses are refused unless explicitly allowed.
 builder.Services.AddSafeOutboundHttp(builder.Configuration.GetValue("Integration:AllowPrivateHosts", false));
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -60,8 +66,10 @@ app.MapApi();
 app.MapAuth();
 app.MapSimulator();
 app.MapIntegration();
+app.MapExports();
 app.MapConnectorDownloads();
 app.MapGet("/health", () => Results.Text("ok"));
+app.Logger.LogInformation("Data is kept in {Storage}.", backend.Describe);
 
 // An administrator from the deployment settings (kept in the host's secret settings, never in the code), for hosts
 // whose storage resets on restart. Bad settings are logged and ignored, and the setup link below is used instead.

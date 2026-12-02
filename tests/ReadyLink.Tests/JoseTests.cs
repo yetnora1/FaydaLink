@@ -145,4 +145,33 @@ public class JoseTests
         Assert.NotNull(result.GetClaim("name"));
         Assert.Null(result.GetClaim("email"));
     }
+
+    [Theory]
+    [InlineData("RS256")]
+    [InlineData("PS256")] // Fayda's sandbox has signed ID tokens with PS256 while listing RS256
+    public void Rs256_and_ps256_signatures_verify_and_tampering_or_other_keys_fail(string alg)
+    {
+        using var rsa = RSA.Create(2048);
+        using var other = RSA.Create(2048);
+        var padding = alg == "PS256" ? RSASignaturePadding.Pss : RSASignaturePadding.Pkcs1;
+        var signingInput = Base64Url.Encode($"{{\"alg\":\"{alg}\",\"typ\":\"JWT\"}}") + "." + Base64Url.Encode("{\"sub\":\"x\"}");
+        var sig = rsa.SignData(Encoding.ASCII.GetBytes(signingInput), HashAlgorithmName.SHA256, padding);
+
+        Assert.True(Jws.Verify(Jws.Decode($"{signingInput}.{Base64Url.Encode(sig)}"), rsa));
+        Assert.False(Jws.Verify(Jws.Decode($"{signingInput}.{Base64Url.Encode(sig)}"), other));
+        sig[10] ^= 1;
+        Assert.False(Jws.Verify(Jws.Decode($"{signingInput}.{Base64Url.Encode(sig)}"), rsa));
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("HS256")]
+    [InlineData("RS512")]
+    public void Other_algorithms_are_refused(string alg)
+    {
+        using var rsa = RSA.Create(2048);
+        var signingInput = Base64Url.Encode($"{{\"alg\":\"{alg}\"}}") + "." + Base64Url.Encode("{\"sub\":\"x\"}");
+        var sig = rsa.SignData(Encoding.ASCII.GetBytes(signingInput), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        Assert.False(Jws.Verify(Jws.Decode($"{signingInput}.{Base64Url.Encode(sig)}"), rsa));
+    }
 }

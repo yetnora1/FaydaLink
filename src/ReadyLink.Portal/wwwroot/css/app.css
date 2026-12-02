@@ -465,6 +465,13 @@ input.mono { font-family: "JetBrains Mono", ui-monospace, "Cascadia Mono", Conso
 .passed li { display: inline-flex; align-items: center; gap: 0.4rem; }
 .passed .light { width: 0.5rem; height: 0.5rem; box-shadow: none; }
 .tokens { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.mini-steps { margin: 0 0 0.75rem; padding-left: 1.2rem; display: grid; gap: 0.75rem; }
+.mini-steps li::marker { color: var(--gold-light, var(--link)); font-weight: 700; }
+.mini-steps li > span:first-child { display: block; margin-bottom: 0.35rem; }
+.test-client { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+.test-client .field { margin: 0; flex: 1; min-width: 12rem; }
+.test-result { display: grid; grid-template-columns: 0.7rem minmax(0, 1fr); gap: 0.65rem; margin: 0.5rem 0; }
+.test-result .light { margin-top: 0.4rem; }
 .token { font-size: 0.8rem; padding: 0.05rem 0.5rem; border-radius: 0.35rem; border: 1px solid var(--line-strong); white-space: nowrap; }
 
 /* client IDs */
@@ -474,3 +481,4 @@ input.mono { font-family: "JetBrains Mono", ui-monospace, "Cascadia Mono", Conso
 .cred-form .field { margin: 0; }
 .danger-text { color: var(--bad); }
 .invite-row { margin: 0.5rem 0 0; }
+.section-gap { margin-top: 1rem; }

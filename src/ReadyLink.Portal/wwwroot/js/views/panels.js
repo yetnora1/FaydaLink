@@ -65,10 +65,32 @@ function request(el, ctx) {
             <div class="field"><label for="pf-tn">Technical contact</label><input id="pf-tn" name="techContactName" type="text" value="${p.techContactName}"></div>
             <div class="field"><label for="pf-te">Their email</label><input id="pf-te" name="techContactEmail" type="email" value="${p.techContactEmail}"></div>
           </div>
-          <div class="field">
-            <label for="pf-stack">What does your team build with?</label>
-            <select id="pf-stack" name="stack">${ctx.meta.stacks.map((o) => html`<option value="${o.key}" ${o.key === p.stack ? html`selected` : ''}>${o.label}</option>`)}</select>
+          <div class="row2">
+            <div class="field"><label for="pf-tp">Their phone</label><input id="pf-tp" name="techContactPhone" type="tel" value="${p.techContactPhone ?? ''}" placeholder="+251 91 123 4567"></div>
+            <div class="field">
+              <label for="pf-stack">What does your team build with?</label>
+              <select id="pf-stack" name="stack">${ctx.meta.stacks.map((o) => html`<option value="${o.key}" ${o.key === p.stack ? html`selected` : ''}>${o.label}</option>`)}</select>
+            </div>
           </div>
+          <fieldset class="form-section">
+            <legend>For Fayda’s partner portal</legend>
+            <span class="hint">Fill these in now to save time later.</span>
+            <div class="row2">
+              ${p.type === 'Government'
+                ? html`<div class="field"><label for="pf-leg">Establishment legislation number</label><input id="pf-leg" name="legislationNumber" type="text" value="${p.legislationNumber ?? ''}"></div>`
+                : html`<div class="field"><label for="pf-reg">Registration number</label><input id="pf-reg" name="registrationNumber" type="text" value="${p.registrationNumber ?? ''}"></div>`}
+              <div class="field"><label for="pf-tin">TIN</label><input id="pf-tin" name="taxId" type="text" inputmode="numeric" value="${p.taxId ?? ''}"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="pf-ln">Who signs the agreement</label><input id="pf-ln" name="legalContactName" type="text" value="${p.legalContactName ?? ''}"></div>
+              <div class="field"><label for="pf-lp">Their phone</label><input id="pf-lp" name="legalContactPhone" type="tel" value="${p.legalContactPhone ?? ''}" placeholder="+251 11 123 4567"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="pf-web">Website</label><input id="pf-web" name="website" type="url" value="${p.website ?? ''}" placeholder="https://"></div>
+              <div class="field"><label for="pf-addr">Address</label><input id="pf-addr" name="address" type="text" value="${p.address ?? ''}"></div>
+            </div>
+            <div class="field"><label for="pf-desc">About your organisation</label><textarea id="pf-desc" name="description">${p.description ?? ''}</textarea></div>
+          </fieldset>
           <div class="actions"><button type="submit" class="primary">Save</button><button type="button" class="secondary" data-act="cancel">Cancel</button></div>
         </form>`
       : html`${head(s)}
@@ -80,6 +102,9 @@ function request(el, ctx) {
             <dt>Contact</dt><dd>${p.contactName}, ${p.contactEmail}</dd>
             <dt>Technical contact</dt><dd>${p.techContactName}, ${p.techContactEmail}</dd>
             <dt>Builds with</dt><dd>${label(ctx.meta.stacks, p.stack)}</dd>
+            <dt>${p.type === 'Government' ? 'Legislation no.' : 'Registration no.'}</dt><dd>${(p.type === 'Government' ? p.legislationNumber : p.registrationNumber) || '–'}</dd>
+            <dt>TIN</dt><dd>${p.taxId || '–'}</dd>
+            <dt>Signs the agreement</dt><dd>${p.legalContactName ? `${p.legalContactName}${p.legalContactPhone ? `, ${p.legalContactPhone}` : ''}` : '–'}</dd>
             <dt>Started</dt><dd>${fmtDateTime(v.createdAt)}</dd>
           </dl>
           ${v.liveAt ? '' : html`<div class="actions"><button type="button" class="secondary" data-act="edit">Edit details</button></div>`}
