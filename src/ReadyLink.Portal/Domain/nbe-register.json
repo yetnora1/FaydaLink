@@ -1,0 +1,1078 @@
+{
+ "source": "National Bank of Ethiopia register of licensed financial institutions (nbe.gov.et)",
+ "retrieved": "2026-12-02",
+ "count": 153,
+ "institutions": [
+  {
+   "id": "abay-bank-s-c",
+   "name": "Abay Bank",
+   "legalName": "Abay Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "addis-int-bank-s-c",
+   "name": "Addis Bank",
+   "legalName": "Addis Bank S.C",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "ahadu-bank-s-c",
+   "name": "Ahadu Bank",
+   "legalName": "Ahadu Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "amhara-bank-s-c",
+   "name": "Amhara Bank",
+   "legalName": "Amhara Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "lion-int-bank-s-c",
+   "name": "Anbesa Bank",
+   "legalName": "Anbesa Bank",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "awash-bank-s-c",
+   "name": "Awash Bank",
+   "legalName": "Awash Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "bank-of-abyssinia",
+   "name": "Bank of Abyssinia",
+   "legalName": "Bank of Abyssinia",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "berhan-bank-s-c",
+   "name": "Berhan Bank",
+   "legalName": "Berhan Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "bunna-bank-s-c",
+   "name": "Bunna Bank",
+   "legalName": "Bunna Bank S.C",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "commercial-bank-of-ethiopia",
+   "name": "Commercial Bank of Ethiopia",
+   "legalName": "Commercial Bank of Ethiopia",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "cooperative-bank-of-oromia",
+   "name": "Cooperative Bank of Oromia",
+   "legalName": "Cooperative Bank of Oromia",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "dashen-bank-s-c",
+   "name": "Dashen Bank",
+   "legalName": "Dashen Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "development-bank-of-ethiopia",
+   "name": "Development Bank of Ethiopia",
+   "legalName": "Development Bank of Ethiopia",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "enat-bank-s-c",
+   "name": "Enat Bank",
+   "legalName": "Enat Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "gadaa-bank-s-c",
+   "name": "Gadaa Bank",
+   "legalName": "Gadaa Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "global-bank-s-c",
+   "name": "Global Bank Ethiopia",
+   "legalName": "Global Bank S.C",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "goh-betoch-bank-s-c",
+   "name": "Goh Betoch Bank",
+   "legalName": "Goh Betoch Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "hibret-bank-s-c",
+   "name": "Hibret Bank",
+   "legalName": "Hibret Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "hijra-bank-s-c",
+   "name": "Hijra Bank",
+   "legalName": "Hijra Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "nib-int-bank-s-c",
+   "name": "Nib International Bank",
+   "legalName": "Nib Int. Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "omo-bank-s-c",
+   "name": "Omo Bank",
+   "legalName": "Omo Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "oromia-bank-s-c",
+   "name": "Oromia Bank",
+   "legalName": "Oromia Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "rammis-bank-s-c",
+   "name": "Rammis Bank",
+   "legalName": "Rammis Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "shabelle-bank-s-c",
+   "name": "Shabelle Bank",
+   "legalName": "Shabelle Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "sidama-bank-s-c",
+   "name": "Sidama Bank",
+   "legalName": "Sidama Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "siinqee-bank-s-c",
+   "name": "Siinqee Bank",
+   "legalName": "Siinqee Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "siket-bank-s-c",
+   "name": "Siket Bank",
+   "legalName": "Siket Bank S.C",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "tsedey-bank-s-c",
+   "name": "Tsedey Bank",
+   "legalName": "Tsedey Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "tsehay-bank-s-c",
+   "name": "Tsehay Bank",
+   "legalName": "Tsehay Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "wegagen-bank-s-c",
+   "name": "Wegagen Bank",
+   "legalName": "Wegagen Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "zamzam-bank-s-c",
+   "name": "ZamZam Bank",
+   "legalName": "ZamZam Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "zemen-bank-s-c",
+   "name": "Zemen Bank",
+   "legalName": "Zemen Bank S.C.",
+   "category": "bank",
+   "type": "Bank"
+  },
+  {
+   "id": "abay-insurance-s-c",
+   "name": "Abay Insurance",
+   "legalName": "Abay Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "africa-insurance-company-s-c",
+   "name": "Africa Insurance Company",
+   "legalName": "Africa Insurance Company S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "awash-insurance-company-s-c",
+   "name": "Awash Insurance",
+   "legalName": "Awash Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "berhan-insurance-s-c",
+   "name": "Berhan Insurance",
+   "legalName": "Berhan Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "bunna-insurance-s-c",
+   "name": "Bunna Insurance",
+   "legalName": "Bunna Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "ethio-life-general-insurance-s-c",
+   "name": "Ethio-Life & General Insurance",
+   "legalName": "Ethio-Life & General Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "ethiopian-insurance-corporation",
+   "name": "Ethiopian Insurance Corporation",
+   "legalName": "Ethiopian Insurance Corporation",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "global-insurance-company-s-c",
+   "name": "Global Insurance Company",
+   "legalName": "Global Insurance Company S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "lion-insurance-company-s-c",
+   "name": "Lion Insurance Company",
+   "legalName": "Lion Insurance Company S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "lucy-insurance-s-c",
+   "name": "Lucy Insurance",
+   "legalName": "Lucy Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "national-insurance-company-of-ethiopia-s-c",
+   "name": "National Insurance Company of Ethiopia",
+   "legalName": "National Insurance Company of Ethiopia S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "nib-insurance-company-s-c",
+   "name": "Nib Insurance Company",
+   "legalName": "Nib Insurance Company S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "nile-insurance-company-s-c",
+   "name": "Nile Insurance Company",
+   "legalName": "Nile Insurance Company S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "nyala-insurance-s-c",
+   "name": "Nyala Insurance",
+   "legalName": "Nyala Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "oromia-insurance-s-c",
+   "name": "Oromia Insurance",
+   "legalName": "Oromia Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "tsehay-insurance-s-c",
+   "name": "Tsehay Insurance",
+   "legalName": "Tsehay Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "united-insurance-company-s-c",
+   "name": "United Insurance Company",
+   "legalName": "United Insurance Company S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "zemen-insurance-s-c",
+   "name": "Zemen Insurance",
+   "legalName": "Zemen Insurance S.C.",
+   "category": "insurer",
+   "type": "Insurer"
+  },
+  {
+   "id": "adaday-microfinance-institution-s-c",
+   "name": "Adaday Microfinance Institution",
+   "legalName": "Adaday Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "afar-microfinance-institution-s-c",
+   "name": "Afar Microfinance Institution",
+   "legalName": "Afar Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "africa-village-financial-services-s-c",
+   "name": "Africa Village Financial Services",
+   "legalName": "Africa Village Financial Services S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "aggar-microfinance-s-c",
+   "name": "Aggar Microfinance",
+   "legalName": "Aggar Microfinance S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "akufada-microfinance-s-c",
+   "name": "Akufada Microfinance",
+   "legalName": "Akufada Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "amal-microfinance-s-c",
+   "name": "Amal Microfinance",
+   "legalName": "Amal Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "awra-amba-microfinance-s-c",
+   "name": "Awra Amba Microfinance",
+   "legalName": "Awra Amba Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "benishangul-gumuz-microfinancing-s-c",
+   "name": "Benishangul-Gumuz Microfinancing",
+   "legalName": "Benishangul-Gumuz Microfinancing S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "bilale-microfinance-s-c",
+   "name": "Bilale Microfinance",
+   "legalName": "Bilale Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "wallet-microfinance-institution-s-c",
+   "name": "Binget Microfinance Institution",
+   "legalName": "Binget Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "buusaa-gonofaa-microfinancing-s-c",
+   "name": "Buusaa Gonofaa MicroFinancing",
+   "legalName": "Buusaa Gonofaa MicroFinancing S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "debo-microfinance-institution-s-c",
+   "name": "Debo Microfinance Institution",
+   "legalName": "Debo Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "dedebit-credit-and-saving-institution-s-c",
+   "name": "Dedebit Credit and Saving Institution",
+   "legalName": "Dedebit Credit and Saving Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "digaf-micro-credit-provider-s-c",
+   "name": "Digaf Micro Credit Provider",
+   "legalName": "Digaf Micro Credit Provider S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "dire-microfinance-institution-s-c",
+   "name": "Dire Microfinance Institution",
+   "legalName": "Dire Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "dynamic-microfinance-s-c",
+   "name": "Dynamic Microfinance",
+   "legalName": "Dynamic Microfinance S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "elsabi-microfinance-s-c",
+   "name": "Elsabi Microfinance",
+   "legalName": "Elsabi microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "eshet-microfinance-institution-s-c",
+   "name": "ESHET Microfinance Institution",
+   "legalName": "ESHET Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "gambella-microfinancing-s-c",
+   "name": "Gambella Microfinancing",
+   "legalName": "Gambella Microfinancing S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "gasha-micro-financing-s-c",
+   "name": "Gasha Micro Financing",
+   "legalName": "Gasha Micro Financing S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "gogiba-microfinance-institution-s-c",
+   "name": "GOGIBA Microfinance Institution",
+   "legalName": "GOGIBA Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "grand-microfinance-institution-s-c",
+   "name": "Grand Microfinance Institution",
+   "legalName": "Grand Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "harar-microfinance-institution-s-co",
+   "name": "Harar Microfinance Institution",
+   "legalName": "Harar Microfinance Institution S.Co",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "harbu-microfinancing-institution-s-c",
+   "name": "Harbu Microfinancing Institution",
+   "legalName": "Harbu Microfinancing Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "kaafi-microfinance-institution-s-c",
+   "name": "KAAFI Microfinance Institution",
+   "legalName": "KAAFI Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "kebronhill-microfinance-institution",
+   "name": "KebronHill Microfinance Institution",
+   "legalName": "KebronHill Microfinance Institution",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "kefita-microfinance-s-c",
+   "name": "Kefita Microfinance",
+   "legalName": "kefita Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "kendil-microfinance-institution-s-c",
+   "name": "Kendil Microfinance Institution",
+   "legalName": "Kendil Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "kershi-microfinance-institution-s-c",
+   "name": "Kershi Microfinance Institution",
+   "legalName": "Kershi Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "lefayeda-credit-and-saving-s-c",
+   "name": "Lefayeda Credit and Saving",
+   "legalName": "Lefayeda Credit and Saving S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "lideta-microfinance-institution-s-c",
+   "name": "Lideta Microfinance Institution",
+   "legalName": "Lideta Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "liyu-microfinance-institution-s-c",
+   "name": "Liyu Microfinance Institution",
+   "legalName": "Liyu Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "marchiwa-microfinance-s-c",
+   "name": "Marchiwa Microfinance",
+   "legalName": "Marchiwa Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "mefthe-microfinance-s-c",
+   "name": "Mefthe Microfinance",
+   "legalName": "Mefthe Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "meklit-microfinance-institution-s-c",
+   "name": "Meklit Microfinance Institution",
+   "legalName": "Meklit Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "metemamen-microfinancing-institution-s-c",
+   "name": "Metemamen Microfinancing Institution",
+   "legalName": "Metemamen Microfinancing Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "midre-geez-microfinance-institution-s-c",
+   "name": "Midre-Geez Microfinance Institution",
+   "legalName": "Midre-Geez Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "neo-microfinance-s-c",
+   "name": "Neo Microfinance",
+   "legalName": "Neo Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "nisir-microfinance-institution-s-c",
+   "name": "Nisir Microfinance Institution",
+   "legalName": "Nisir Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "one-microfinance-institution-s-c",
+   "name": "ONE Microfinance Institution",
+   "legalName": "ONE Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "peace-micro-financing-s-c",
+   "name": "Peace Micro Financing",
+   "legalName": "Peace Micro Financing S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "rama-microfinance-s-c",
+   "name": "Rama Microfinance",
+   "legalName": "Rama Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "rays-microfinance-institution-s-c",
+   "name": "Rays Microfinance Institution",
+   "legalName": "Rays Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "sahal-microfinance-institution-s-c",
+   "name": "SAHAL Microfinance Institution",
+   "legalName": "SAHAL Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "semien-microfinance-s-c",
+   "name": "Semien Microfinance",
+   "legalName": "Semien microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "sheger-microfinance-institution-s-c",
+   "name": "Sheger Microfinance Institution",
+   "legalName": "Sheger Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "tana-microfinance-institutions-s-c",
+   "name": "Tana Microfinance Institution",
+   "legalName": "Tana Microfinance Institutions S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "tesfa-microfinance-institution-s-c",
+   "name": "Tesfa Microfinance Institution",
+   "legalName": "Tesfa Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "tirit-microfinance-institutions",
+   "name": "Tirit Microfinance Institution",
+   "legalName": "Tirit Microfinance Institutions",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "torban-microfinance-s-c",
+   "name": "Torban Microfinance",
+   "legalName": "Torban Microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "vision-fund-microfinance-institution-s-c",
+   "name": "Vision Fund Microfinance Institution",
+   "legalName": "Vision Fund Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "wasasa-microfinance-institution-s-c",
+   "name": "Wasasa Microfinance Institution",
+   "legalName": "Wasasa Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "yegna-microfinance-institution-s-c",
+   "name": "Yegna Microfinance Institution",
+   "legalName": "Yegna Microfinance Institution S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "yemsirach-microfinance-institution-s-c",
+   "name": "Yemsirach Microfinance Institution",
+   "legalName": "Yemsirach Microfinance Institution S.C.",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "yeshewabirhan-microfinance-s-c",
+   "name": "Yeshewabirhan Microfinance",
+   "legalName": "yeshewabirhan microfinance S.C",
+   "category": "microfinance",
+   "type": "Microfinance"
+  },
+  {
+   "id": "addis-capital-goods-finance-business-s-c",
+   "name": "Addis Capital Goods Finance Business",
+   "legalName": "Addis Capital Goods Finance Business S.C.",
+   "category": "capital-goods",
+   "type": "CapitalGoods"
+  },
+  {
+   "id": "debub-capital-goods-finance-business-s-c",
+   "name": "Debub Capital Goods Finance Business",
+   "legalName": "Debub Capital Goods Finance Business S.C.",
+   "category": "capital-goods",
+   "type": "CapitalGoods"
+  },
+  {
+   "id": "ethio-lease-ethiopian-capital-goods-finance-business-s-c",
+   "name": "Ethio-Lease Ethiopian Capital Goods Finance Business",
+   "legalName": "Ethio-Lease Ethiopian Capital Goods Finance Business S.C.",
+   "category": "capital-goods",
+   "type": "CapitalGoods"
+  },
+  {
+   "id": "kaza-capital-goods-finance-business-s-c",
+   "name": "Kaza Capital Goods Finance Business",
+   "legalName": "Kaza Capital Goods Finance Business S.C.",
+   "category": "capital-goods",
+   "type": "CapitalGoods"
+  },
+  {
+   "id": "oromia-capital-goods-finance-business-s-c",
+   "name": "Oromia Capital Goods Finance Business",
+   "legalName": "Oromia Capital Goods Finance Business S.C.",
+   "category": "capital-goods",
+   "type": "CapitalGoods"
+  },
+  {
+   "id": "waliya-capital-goods-finance-business-s-c",
+   "name": "Waliya Capital Goods Finance Business",
+   "legalName": "Waliya Capital Goods Finance Business S.C.",
+   "category": "capital-goods",
+   "type": "CapitalGoods"
+  },
+  {
+   "id": "addis-pay-financial-technology-s-c",
+   "name": "Addis Pay Financial Technology",
+   "legalName": "Addis Pay Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "admaspay-financial-technology-s-c",
+   "name": "AdmasPay Financial Technology",
+   "legalName": "AdmasPay Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "afropay-digital-financial-technology-s-c",
+   "name": "AfroPay Digital Financial Technology",
+   "legalName": "AfroPay Digital Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "arif-pay-financial-technology-s-c",
+   "name": "Arif Pay Financial Technology",
+   "legalName": "Arif pay Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "beqelal-financial-technology-s-c",
+   "name": "Beqelal Financial Technology",
+   "legalName": "Beqelal Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "birrlink-financial-technologies-s-c",
+   "name": "BirrLink Financial Technologies",
+   "legalName": "BirrLink Financial Technologies S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "cashflow-financial-technologies-s-c",
+   "name": "Cashflow Financial Technologies",
+   "legalName": "Cashflow Financial Technologies S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "chapa-financial-technology-s-c",
+   "name": "Chapa Financial Technology",
+   "legalName": "Chapa Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "epay-financial-services-s-c",
+   "name": "EPay Financial Services",
+   "legalName": "EPay Financial Services S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "ethswitch-s-c",
+   "name": "EthSwitch",
+   "legalName": "Ethswitch S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "fenanpay-solutions-s-c",
+   "name": "Fenanpay Solutions",
+   "legalName": "Fenanpay Solutions S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "finpay-digital-financial-solution-s-c",
+   "name": "FinPay Digital Financial Solution",
+   "legalName": "FinPay Digital Financial Solution S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "kispay-financial-solutions-s-c",
+   "name": "KisPay Financial Solutions",
+   "legalName": "KisPay Financial Solutions S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "lakipay-financial-technologies-s-c",
+   "name": "LakiPay Financial Technologies",
+   "legalName": "LakiPay Financial Technologies S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "pawapay-digital-financial-services-s-c",
+   "name": "PawaPay Digital Financial Services",
+   "legalName": "PawaPay Digital Financial Services S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "premier-switch-solution-s-c",
+   "name": "Premier Switch Solution",
+   "legalName": "Premier Switch Solution S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "santim-pay-financial-technology-s-c",
+   "name": "Santim Pay Financial Technology",
+   "legalName": "Santim Pay Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "starpay-financial-service-s-c",
+   "name": "StarPay Financial Service",
+   "legalName": "StarPay Financial Service S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "sunpay-financial-solutions-s-c",
+   "name": "Sunpay Financial Solutions",
+   "legalName": "Sunpay Financial Solutions S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "timeless-pay-tech-solutions-s-c",
+   "name": "Timeless Pay Tech Solutions",
+   "legalName": "Timeless Pay Tech Solutions S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "yagout-pay-financial-technology-s-c",
+   "name": "Yagout Pay Financial Technology",
+   "legalName": "Yagout Pay Financial Technology S.C",
+   "category": "payment-operator",
+   "type": "PaymentOperator"
+  },
+  {
+   "id": "ethiotelecom-telebirr",
+   "name": "Ethio Telecom (telebirr)",
+   "legalName": "Ethiotelecom | Telebirr",
+   "category": "payment-issuer",
+   "type": "PaymentIssuer"
+  },
+  {
+   "id": "kacha-digital-financial-services-s-c",
+   "name": "Kacha Digital Financial Services",
+   "legalName": "Kacha Digital Financial Services S.C",
+   "category": "payment-issuer",
+   "type": "PaymentIssuer"
+  },
+  {
+   "id": "safaricom-ethiopia-plc-m-pesa",
+   "name": "Safaricom Ethiopia (M-PESA)",
+   "legalName": "Safaricom Ethiopia PLC | M-PESA",
+   "category": "payment-issuer",
+   "type": "PaymentIssuer"
+  },
+  {
+   "id": "tolopay-financial-technology-s-c",
+   "name": "ToloPay Financial Technology",
+   "legalName": "ToloPay Financial Technology S.C",
+   "category": "payment-issuer",
+   "type": "PaymentIssuer"
+  },
+  {
+   "id": "vitabirr-financial-services-s-c",
+   "name": "Vitabirr Financial Services",
+   "legalName": "Vitabirr Financial Services S.C",
+   "category": "payment-issuer",
+   "type": "PaymentIssuer"
+  },
+  {
+   "id": "yaya-payment-instrument-issuer-s-c",
+   "name": "Yaya Payment Instrument Issuer",
+   "legalName": "Yaya Payment Instrument Issuer S.C",
+   "category": "payment-issuer",
+   "type": "PaymentIssuer"
+  },
+  {
+   "id": "ammann-forex-bureau",
+   "name": "Ammann Forex Bureau",
+   "legalName": "Ammann Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "ayotan-forex-bureau",
+   "name": "AYOTAN Forex Bureau",
+   "legalName": "AYOTAN Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "dbh-forex-bureau",
+   "name": "DBH Forex Bureau",
+   "legalName": "DBH Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "ethio-forex-bureau",
+   "name": "Ethio Forex Bureau",
+   "legalName": "Ethio Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "four-x-forex-bureau",
+   "name": "FOUR X Forex Bureau",
+   "legalName": "FOUR X Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "global-independent-forex-bureau",
+   "name": "Global Forex Bureau",
+   "legalName": "Global Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "grace-general-forex-bureau",
+   "name": "Grace General Forex Bureau",
+   "legalName": "Grace General Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "haron-forex-bureau",
+   "name": "Haron Forex Bureau",
+   "legalName": "Haron Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "robust-independent-foreign-exchange-bureau",
+   "name": "Robust Forex Bureau",
+   "legalName": "Robust Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "rooha-forex-bureau",
+   "name": "Rooha Forex Bureau",
+   "legalName": "Rooha Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "saba-forex-bureau",
+   "name": "Sheba Forex Bureau",
+   "legalName": "Sheba Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "sibrat-forex-bureau",
+   "name": "Sibrat Forex Bureau",
+   "legalName": "Sibrat Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "taypay-forex-bureau",
+   "name": "Taypay Forex Bureau",
+   "legalName": "Taypay Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "walia-forex-bureau",
+   "name": "Walia Forex Bureau",
+   "legalName": "Walia Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  },
+  {
+   "id": "yoga-forex-bureau",
+   "name": "Yoga Forex Bureau",
+   "legalName": "Yoga Forex Bureau",
+   "category": "forex-bureau",
+   "type": "ForexBureau"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+bin/
+obj/
+App_Data/
+*.user
+.vs/
+node_modules/
+TestResults/
+
+# Keys and secrets never belong in the repository
+private-key*.json
+*.pem
+*.pfx
+*.p12
+*.key
+.env
+.env.*
+portal-account.json
