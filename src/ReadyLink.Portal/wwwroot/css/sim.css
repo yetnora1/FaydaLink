@@ -5,6 +5,7 @@
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
 .sim-bar { background: #fff3cd; color: #5c4400; text-align: center; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; }
 @media (prefers-color-scheme: dark) { .sim-bar { background: #3a300f; color: #f5dc8f; } }
+.sim-footer { max-width: 30rem; margin: 0 auto; padding: 0 1rem 2rem; color: var(--muted, #666); font-size: 0.8rem; text-align: center; }
 .sim { max-width: 32rem; margin: 2rem auto; padding: 0 1rem 3rem; }
 h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.5rem; }
 .lead { color: var(--muted); margin: 0 0 1.25rem; }

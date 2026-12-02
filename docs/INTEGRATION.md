@@ -1,5 +1,7 @@
 # Connecting to the real Fayda service
 
+> **Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program.** Fayda's settings below are what its public discovery document publishes; confirm them with FaydaVerse.
+
 ReadyLink has two ways in to Fayda sign-in (MOSIP eSignet, OpenID Connect):
 
 | | Test service | Real Fayda (sandbox, production) |

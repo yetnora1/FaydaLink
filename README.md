@@ -2,7 +2,7 @@
 
 A working prototype for KAMA challenge **FaydaVerse 02, "Institutions connected in days"**: a secure, self-service path that takes an Ethiopian financial institution from registration to go-live on Fayda sign-in, with ready-made connectors, a test sign-in service and answers in one place. The onboarding team handles the exceptions instead of every step.
 
-> An independent prototype, not affiliated with Fayda, FaydaVerse or the National ID Program. The test sign-in service only uses made-up people. ReadyLink starts empty: there is no demo or sample data.
+> **Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program.** The test sign-in service only uses made-up people. ReadyLink starts empty: there is no demo or sample data.
 
 ## The idea in one line
 

@@ -1,4 +1,5 @@
 // Sample Bank: a tiny "open an account" app that verifies people with Fayda sign-in through the .NET connector.
+// Part of ReadyLink. Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program.
 //
 //   dotnet run -- register   registers this app through the portal's API (the same calls the portal's pages make)
 //   dotnet run               starts the app on http://localhost:5090
@@ -143,9 +144,10 @@ static IResult Page(string title, string body) => Results.Content($$"""
       table { border-collapse: collapse; width: 100%; margin: 1rem 0; background: #fff; border-radius: .6rem; overflow: hidden; }
       th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid #eee; } th { width: 40%; color: #555; font-weight: 600; }
       code { overflow-wrap: anywhere; }
+      footer { max-width: 36rem; margin: 0 auto 2rem; padding: 0 1rem; color: #777; font-size: .8rem; }
       @media (prefers-color-scheme: dark) { body { background: #15171a; color: #e7e7e7; } .lead { color: #c9c9c9; } table { background: #1f2226; } th, td { border-color: #2c3035; } .button.secondary { background: #1f2226; color: #e7e7e7; border-color: #3a3f45; } }
     </style></head>
-    <body><header>Sample Bank<span>A demo app for ReadyLink. Not a real bank.</span></header><main>{{body}}</main></body></html>
+    <body><header>Sample Bank<span>A demo app for ReadyLink. Not a real bank.</span></header><main>{{body}}</main><footer>Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program.</footer></body></html>
     """, "text/html; charset=utf-8");
 
 async Task Register()

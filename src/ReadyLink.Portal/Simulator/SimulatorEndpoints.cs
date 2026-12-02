@@ -84,10 +84,11 @@ public static class SimulatorEndpoints
           <link rel="stylesheet" href="/css/sim.css">
         </head>
         <body>
-          <div class="sim-bar">Test sign-in service. Test people only, not connected to Fayda.</div>
+          <div class="sim-bar">Test sign-in service: made-up people only, not connected to Fayda.</div>
           <main class="sim">
         {{body}}
           </main>
+          <footer class="sim-footer">Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program.</footer>
         </body>
         </html>
         """;

@@ -1,5 +1,6 @@
 <?php
 // FaydaConnect.php: sign people in with Fayda (eSignet) from PHP 8.1+. Needs only the openssl extension.
+// Part of ReadyLink. Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program. Not an official Fayda SDK.
 //
 // Authorization code flow with PKCE (S256), private_key_jwt client authentication,
 // RS256-signed ID tokens and signed (optionally encrypted: RSA-OAEP(-256) with A128/192/256GCM) user info.

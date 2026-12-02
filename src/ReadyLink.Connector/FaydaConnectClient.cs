@@ -11,6 +11,7 @@ namespace ReadyLink.Connector;
 /// Drop-in client for OpenID Connect sign-in with an eSignet-style provider such as Fayda:
 /// authorization code flow with PKCE (S256), private_key_jwt client authentication,
 /// signed ID tokens and signed (optionally encrypted) user info.
+/// Part of ReadyLink. Independent prototype for KAMA FaydaVerse 02. Not affiliated with Fayda or the National ID Program. Not an official Fayda SDK.
 /// </summary>
 public sealed class FaydaConnectClient
 {
