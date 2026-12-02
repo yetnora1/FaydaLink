@@ -604,6 +604,36 @@ public sealed class AuthService
         return raw;
     }
 
+    /// <summary>
+    /// Creates the administrator named in the deployment settings (<c>Bootstrap:*</c>) when no account has that email.
+    /// Meant for hosts whose storage resets on restart: the same sign-in, and with an authenticator key the same codes,
+    /// keep working. Settings that fail the password or key rules are refused, never weakened.
+    /// </summary>
+    public bool EnsureConfiguredAdmin(string email, string? name, string password, string? totpKey)
+    {
+        string address;
+        try { address = Rules.Email(email, "email", "the administrator email"); }
+        catch (PortalException) { throw new InvalidOperationException("Bootstrap:AdminEmail isn't a valid email address."); }
+        if (PasswordPolicy.Problem(password, address) is { } problem) throw new InvalidOperationException($"Bootstrap:AdminPassword is refused: {problem}");
+        byte[]? secret = null;
+        if (!string.IsNullOrWhiteSpace(totpKey))
+        {
+            try { secret = Totp.Base32Decode(totpKey); }
+            catch (FormatException) { throw new InvalidOperationException("Bootstrap:AdminTotpSecret must be a base32 authenticator key."); }
+            if (secret.Length < 20) throw new InvalidOperationException("Bootstrap:AdminTotpSecret must be at least 32 base32 characters (160 bits).");
+        }
+        if (_store.Read(d => d.Users.Any(u => u.NormalizedEmail == Normalize(address)))) return false;
+        var hash = _hasher.Hash(password);
+        return _store.Write(d =>
+        {
+            if (d.Users.Any(u => u.NormalizedEmail == Normalize(address))) return false;
+            var displayName = string.IsNullOrWhiteSpace(name) ? "Administrator" : name.Trim();
+            var u = CreateUserDirect(d, address, displayName, Roles.Admin, null, hash, owner: false, secret);
+            _audit.Record(d, Actor.System, "account.admin_from_settings", $"Administrator {u.Email} created from the deployment settings.", u.Id);
+            return true;
+        });
+    }
+
     /// <summary>Creates an account directly in the store (used by tests). Pass a TOTP secret to create it with two-step sign-in on.</summary>
     internal UserAccount CreateUserDirect(StoreData d, string email, string name, string role, string? orgId, string passwordHash, bool owner, byte[]? totpSecret = null)
     {

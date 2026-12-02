@@ -109,7 +109,7 @@ const ACTIONS = {
   'account.invite_created': 'Invite created', 'account.invite_accepted': 'Invite accepted', 'account.invite_revoked': 'Invite cancelled',
   'account.reset_link_created': 'Reset link created', 'account.password_reset': 'Password reset', 'account.password_changed': 'Password changed',
   'account.disabled': 'Account turned off', 'account.enabled': 'Account turned on', 'account.sessions_revoked': 'Sessions ended',
-  'account.setup_link_created': 'Setup link created', 'document.uploaded': 'Document uploaded', 'document.opened': 'Document opened',
+  'account.setup_link_created': 'Setup link created', 'account.admin_from_settings': 'Administrator created from settings', 'document.uploaded': 'Document uploaded', 'document.opened': 'Document opened',
   'data_access.submitted': 'Data request sent', 'keys.added': 'Key added', 'keys.replaced': 'Key replaced', 'app.registered': 'Test app registered',
   'app.updated': 'Test app updated', 'golive.requested': 'Go-live requested', 'review.documents': 'Documents reviewed',
   'review.data_access': 'Data request reviewed', 'review.golive': 'Go-live reviewed', 'question.asked': 'Question asked',

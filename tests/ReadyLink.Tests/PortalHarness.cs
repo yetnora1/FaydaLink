@@ -49,7 +49,8 @@ public sealed class PortalHarness : IDisposable
     private readonly WebApplicationFactory<Program> _factory;
     private int _counter;
 
-    public PortalHarness(string? storagePath = null, int signInsPerMinute = 100_000, Action<IServiceCollection>? services = null)
+    public PortalHarness(string? storagePath = null, int signInsPerMinute = 100_000, Action<IServiceCollection>? services = null,
+        IDictionary<string, string>? settings = null)
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
@@ -60,6 +61,7 @@ public sealed class PortalHarness : IDisposable
             b.UseSetting("Security:ApiRequestsPerMinute", "100000");
             b.UseSetting("Security:TestServiceRequestsPerMinute", "100000");
             b.UseSetting("Security:IntegrationChecksPerMinute", "100000");
+            foreach (var (key, value) in settings ?? new Dictionary<string, string>()) b.UseSetting(key, value);
             if (services is not null) b.ConfigureTestServices(services);
         });
         Anonymous = Session();

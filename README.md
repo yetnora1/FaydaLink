@@ -20,7 +20,7 @@ Connecting usually runs as one long queue. ReadyLink runs **paperwork and techni
 | Node.js connector | `connectors/node/fayda-connect.mjs` | Single file, no npm dependencies (Node 18+). |
 | PHP connector | `connectors/php/FaydaConnect.php` | Single file, needs only the openssl extension (PHP 8.1+). |
 | Sample Bank | `samples/ReadyLink.SampleBank` | Optional code sample: a small "open an account" app using the .NET connector. Nothing is created unless you run it. |
-| Tests | `tests/ReadyLink.Tests`, `connectors/*/test.*` | 114 .NET tests (security, two-step sign-in and Fayda integration suites included) plus end-to-end checks for the Node and PHP connectors. |
+| Tests | `tests/ReadyLink.Tests`, `connectors/*/test.*` | 119 .NET tests (security, two-step sign-in and Fayda integration suites included) plus end-to-end checks for the Node and PHP connectors. |
 
 ## Run it
 
@@ -56,7 +56,7 @@ dotnet run               # http://localhost:5090
 ### Tests
 
 ```bash
-dotnet test                                     # 114 tests
+dotnet test                                     # 119 tests
 
 # with the portal running:
 node connectors/node/test.mjs http://localhost:5080
@@ -116,6 +116,9 @@ The brief's pilot measures are computed live in the onboarding team's view:
 | `Security:SignInsPerMinute` | `30` | Sign-in, sign-up, code and password attempts per minute from one address. |
 | `Security:ApiRequestsPerMinute` | `600` | API calls per minute per person. |
 | `Security:PasswordIterations` | `600000` | PBKDF2 iterations. |
+| `Bootstrap:AdminEmail`, `AdminName`, `AdminPassword`, `AdminTotpSecret` | not set | Create this administrator at start-up if no account has the email. For hosts whose storage resets. Settings that break the password or key rules are refused and logged. |
+| `Site:PublicUrl` | `RENDER_EXTERNAL_URL` when on Render | The public address used in the first-run setup link. |
+| `PORT` | not set | Port to listen on, as hosts like Render set it. `--urls` or `ASPNETCORE_URLS` take precedence. |
 | `Security:IntegrationChecksPerMinute` | `6` | Live checks of a Fayda environment per minute per administrator. |
 | `Integration:AllowPrivateHosts` | `false` | Let those checks reach private network addresses (only for an eSignet inside your own network). |
 
@@ -125,12 +128,29 @@ To start over, stop ReadyLink and delete `src/ReadyLink.Portal/App_Data`.
 
 ## Deploying
 
-One ASP.NET Core process, no database. A `Dockerfile` is included (not yet tested). Put it behind a TLS-terminating proxy; `X-Forwarded-*` headers are honoured, so https detection and the test service's issuer URL match the public address.
+One ASP.NET Core process, no database. The `Dockerfile` runs it as an unprivileged user, listens on `$PORT`, and keeps data in `/data`. Behind a TLS-terminating proxy, `X-Forwarded-*` headers are honoured, so https, cookies and the test service's issuer use the public address.
+
+### Render (free demo)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yetnora1/FaydaLink)
+
+`render.yaml` sets up a free Docker web service. Render asks for four secret settings, which are never stored in the repository:
+
+| Setting | Value |
+|---|---|
+| `Bootstrap__AdminEmail` | The administrator's email |
+| `Bootstrap__AdminName` | Their name |
+| `Bootstrap__AdminPassword` | At least 12 characters (the normal password rules apply) |
+| `Bootstrap__AdminTotpSecret` | An authenticator key: at least 32 base32 characters. Leave it empty to set up the authenticator at each first sign-in. |
+
+The free plan has no disk: the service sleeps after 15 minutes idle, and waking or redeploying starts it empty. The administrator above is recreated on every start, with the same password and authenticator codes. Anything else (institutions, documents) is lost. To keep data, switch to a paid plan and add the disk shown in `render.yaml`.
+
+### Anywhere with Docker
 
 ```bash
 docker build -t readylink .
 docker run -p 8080:8080 -v readylink-data:/data readylink
-# then open the setup link printed in the container's log
+# then open the setup link printed in the log, or set the Bootstrap__* settings
 ```
 
 ## Prototype limits

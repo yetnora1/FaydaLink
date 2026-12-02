@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Free plan, for demos: no disk, so data resets whenever the service sleeps or redeploys.
+# The administrator below is recreated on every start from these secret settings, which you type into Render
+# (they're never stored in this repository).
+services:
+  - type: web
+    name: faydalink
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: Bootstrap__AdminEmail
+        sync: false
+      - key: Bootstrap__AdminName
+        sync: false
+      - key: Bootstrap__AdminPassword
+        sync: false
+      - key: Bootstrap__AdminTotpSecret
+        sync: false
+    # To keep data on a paid plan, change "plan" to starter and add:
+    # disk:
+    #   name: data
+    #   mountPath: /data
+    #   sizeGB: 1

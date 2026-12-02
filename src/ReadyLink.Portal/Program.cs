@@ -9,6 +9,10 @@ using ReadyLink.Portal.Simulator;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosts such as Render say which port to listen on. An explicit --urls or ASPNETCORE_URLS still wins.
+if (string.IsNullOrEmpty(builder.Configuration["urls"]) && int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var port))
+    builder.WebHost.UseUrls($"http://+:{port}");
+
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -59,12 +63,29 @@ app.MapIntegration();
 app.MapConnectorDownloads();
 app.MapGet("/health", () => Results.Text("ok"));
 
+// An administrator from the deployment settings (kept in the host's secret settings, never in the code), for hosts
+// whose storage resets on restart. Bad settings are logged and ignored, and the setup link below is used instead.
+var bootstrap = app.Configuration.GetSection("Bootstrap");
+if (bootstrap["AdminEmail"] is { Length: > 0 } adminEmail && bootstrap["AdminPassword"] is { Length: > 0 } adminPassword)
+{
+    try
+    {
+        if (app.Services.GetRequiredService<AuthService>().EnsureConfiguredAdmin(adminEmail, bootstrap["AdminName"], adminPassword, bootstrap["AdminTotpSecret"]))
+            app.Logger.LogInformation("Administrator {Email} created from the deployment settings.", adminEmail);
+    }
+    catch (InvalidOperationException ex)
+    {
+        app.Logger.LogError("The administrator in the deployment settings wasn't created: {Reason}", ex.Message);
+    }
+}
+
 // First run: there's no administrator, so print a one-time link (valid 24 hours) for creating one.
 if (app.Services.GetRequiredService<AuthService>().EnsureFirstAdmin() is { } setupToken)
 {
     app.Lifetime.ApplicationStarted.Register(() =>
     {
-        var address = app.Urls.FirstOrDefault()?.Replace("://+", "://localhost").Replace("://*", "://localhost").Replace("://0.0.0.0", "://localhost")
+        var address = app.Configuration["Site:PublicUrl"] ?? Environment.GetEnvironmentVariable("RENDER_EXTERNAL_URL")
+                      ?? app.Urls.FirstOrDefault()?.Replace("://+", "://localhost").Replace("://*", "://localhost").Replace("://0.0.0.0", "://localhost")
                       ?? "https://your-site";
         app.Logger.LogWarning(
             "\n\n  No administrator yet. To create the first one, open this one-time link within 24 hours:\n\n    {Link}\n\n" +

@@ -7,8 +7,13 @@ RUN dotnet publish src/ReadyLink.Portal/ReadyLink.Portal.csproj -c Release -o /a
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build /app .
-ENV ASPNETCORE_URLS=http://+:8080 \
-    Storage__Path=/data
+# Data lives in /data. Mount a disk there to keep it across restarts.
+RUN mkdir -p /data && chown "$APP_UID" /data
+ENV PORT=8080 \
+    Storage__Path=/data \
+    DOTNET_gcServer=0
 VOLUME /data
 EXPOSE 8080
+# Run as the image's unprivileged "app" user, not root.
+USER $APP_UID
 ENTRYPOINT ["dotnet", "ReadyLink.Portal.dll"]
